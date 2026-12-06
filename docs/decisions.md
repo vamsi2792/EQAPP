@@ -47,7 +47,13 @@ were removed.
 - App: Landing menu > "My adventures" (enter a code; Game Mentors see and share their
   codes, replace the member code, pause joining). Club screen has search by name. The
   storefront opens the website (`EXPO_PUBLIC_STORE_URL`, default `https://earthquest.com`).
-- Not done here: the website creating Checkout Sessions (see above).
+- **Starting a checkout:** `POST /api/payments/checkout` (signed in) with
+  `{ kind: "membership" }` or `{ kind: "adventure", adventureSlug }` creates the Stripe
+  Checkout Session and returns `{ url }`, with `client_reference_id` and `metadata` set as
+  the webhook expects. The website calls it with the buyer's token and redirects to `url`.
+  Needs `STRIPE_SECRET_KEY` and `STRIPE_MEMBERSHIP_PRICE_ID`; each adventure's price is
+  `Adventure.stripePriceId` (empty = not for sale). Refused for coming-soon adventures and
+  for adventures the buyer already owns. Stripe's error text is logged, not sent back.
 
 ## Chat
 
@@ -123,8 +129,9 @@ were removed.
 
 ## Next steps
 
-1. Website: create Checkout Sessions with `client_reference_id` and `metadata` as above,
-   and register the webhook in Stripe.
+1. Website: call `POST /api/payments/checkout` and redirect to the returned `url`; register
+   the webhook in Stripe; create the Prices and set `STRIPE_MEMBERSHIP_PRICE_ID` and each
+   adventure's `stripePriceId`.
 2. Set `requiresGM` on the adventures that should make the buyer a Game Mentor.
 3. Optional: unread badges, push notifications, club images, a blocked-players list.
 
