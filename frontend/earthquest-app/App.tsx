@@ -90,8 +90,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", backgroundColor: "#0E1A14" }}>
-        <ActivityIndicator size="large" color="#74B08A" />
+      <View style={{ flex: 1, justifyContent: "center", backgroundColor: "#2A1B0F" }}>
+        <ActivityIndicator size="large" color="#D9A85C" />
       </View>
     );
   }

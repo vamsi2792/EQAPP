@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AuthContext } from "../App";
 import { AdventureApiError, CatalogueAdventure, fetchAdventures } from "../utils/adventureApi";
+import ScreenBackground from "../components/ScreenBackground";
 
 export default function AdventureSelectScreen({ navigation }: any) {
   const { logout } = useContext(AuthContext);
@@ -35,97 +36,99 @@ export default function AdventureSelectScreen({ navigation }: any) {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Choose Your Adventure</Text>
+    <ScreenBackground>
+      <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <Text style={styles.title}>Choose Your Adventure</Text>
 
-        {loading && <ActivityIndicator size="large" color="#74B08A" />}
+          {loading && <ActivityIndicator size="large" color="#D9A85C" />}
 
-        {!!error && (
-          <View style={styles.errorBox}>
-            <Text style={styles.error}>{error}</Text>
+          {!!error && (
+            <View style={styles.errorBox}>
+              <Text style={styles.error}>{error}</Text>
+              <Pressable
+                style={styles.retry}
+                onPress={() => {
+                  setLoading(true);
+                  load();
+                }}
+              >
+                <Text style={styles.retryText}>Try again</Text>
+              </Pressable>
+            </View>
+          )}
+
+          {!loading && !error && adventures.length === 0 && (
+            <Text style={styles.empty}>No adventures are available yet.</Text>
+          )}
+
+          {adventures.map((adv) => (
             <Pressable
-              style={styles.retry}
-              onPress={() => {
-                setLoading(true);
-                load();
-              }}
+              key={adv.id}
+              disabled={!adv.unlocked}
+              style={[styles.card, !adv.unlocked && styles.lockedCard]}
+              onPress={() => navigation.navigate("Map", { adventure: adv })}
             >
-              <Text style={styles.retryText}>Try again</Text>
+              <Text style={styles.cardTitle}>{adv.title}</Text>
+              <Text style={styles.cardSubtitle}>{adv.subtitle}</Text>
+
+              {!adv.unlocked && <Text style={styles.lock}>🔒 Locked</Text>}
             </Pressable>
-          </View>
-        )}
+          ))}
 
-        {!loading && !error && adventures.length === 0 && (
-          <Text style={styles.empty}>No adventures are available yet.</Text>
-        )}
-
-        {adventures.map((adv) => (
-          <Pressable
-            key={adv.id}
-            disabled={!adv.unlocked}
-            style={[styles.card, !adv.unlocked && styles.lockedCard]}
-            onPress={() => navigation.navigate("Map", { adventure: adv })}
-          >
-            <Text style={styles.cardTitle}>{adv.title}</Text>
-            <Text style={styles.cardSubtitle}>{adv.subtitle}</Text>
-
-            {!adv.unlocked && <Text style={styles.lock}>🔒 Locked</Text>}
+          <Pressable style={styles.groupsButton} onPress={() => navigation.navigate("MyAdventures")}>
+            <Text style={styles.groupsTitle}>My adventures</Text>
+            <Text style={styles.groupsText}>Enter a code from your Game Mentor, or see your codes</Text>
           </Pressable>
-        ))}
-
-        <Pressable style={styles.groupsButton} onPress={() => navigation.navigate("MyAdventures")}>
-          <Text style={styles.groupsTitle}>My adventures</Text>
-          <Text style={styles.groupsText}>Enter a code from your Game Mentor, or see your codes</Text>
-        </Pressable>
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0E1A14" },
+  container: { flex: 1, },
   content: { padding: 20, flexGrow: 1, justifyContent: "center" },
   title: {
     fontSize: 26,
-    color: "#E8F5E9",
+    color: "#2E1E10",
     marginBottom: 30,
     fontWeight: "800",
     textAlign: "center",
   },
   card: {
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     padding: 20,
     borderRadius: 14,
     marginBottom: 15,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
     borderWidth: 2,
   },
   lockedCard: { opacity: 0.5 },
-  cardTitle: { fontSize: 18, color: "#EAF4EE", fontWeight: "700" },
-  cardSubtitle: { fontSize: 14, color: "#A5D6A7", marginTop: 5 },
+  cardTitle: { fontSize: 18, color: "#FBF1DC", fontWeight: "700" },
+  cardSubtitle: { fontSize: 14, color: "#E6CFA3", marginTop: 5 },
   lock: { marginTop: 10, color: "#FF6B6B" },
 
   errorBox: { alignItems: "center", marginBottom: 20 },
-  error: { color: "#FF8A80", textAlign: "center", marginBottom: 12 },
+  error: { color: "#9B1C1C", textAlign: "center", marginBottom: 12 },
   retry: {
     borderWidth: 1,
-    borderColor: "#74B08A",
+    borderColor: "#6B4423",
     borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 10,
   },
-  retryText: { color: "#74B08A", fontWeight: "700" },
-  empty: { color: "#8DBFA1", textAlign: "center", marginBottom: 20 },
+  retryText: { color: "#6B4423", fontWeight: "700" },
+  empty: { color: "#4A3420", textAlign: "center", marginBottom: 20 },
 
   groupsButton: {
-    backgroundColor: "#13271C",
+    backgroundColor: "#3F2A18",
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
     padding: 18,
     marginTop: 10,
   },
-  groupsTitle: { color: "#E8F5E9", fontSize: 17, fontWeight: "800" },
-  groupsText: { color: "#8DBFA1", fontSize: 13, marginTop: 4 },
+  groupsTitle: { color: "#FBF1DC", fontSize: 17, fontWeight: "800" },
+  groupsText: { color: "#E0C597", fontSize: 13, marginTop: 4 },
 });

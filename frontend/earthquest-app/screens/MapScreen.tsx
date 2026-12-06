@@ -94,7 +94,7 @@ export default function MapScreen({ route, navigation }: any) {
   if (loading || !arcgisToken) {
     return (
       <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#74B08A" />
+        <ActivityIndicator size="large" color="#D9A85C" />
       </View>
     );
   }
@@ -143,7 +143,7 @@ export default function MapScreen({ route, navigation }: any) {
         startInLoadingState
         renderLoading={() => (
           <View style={styles.loader}>
-            <ActivityIndicator size="large" color="#74B08A" />
+            <ActivityIndicator size="large" color="#D9A85C" />
           </View>
         )}
       />
@@ -234,7 +234,7 @@ export default function MapScreen({ route, navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0E1A14",
+    backgroundColor: "#2A1B0F",
   },
 
   webview: {
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#0E1A14",
+    backgroundColor: "#2A1B0F",
   },
 
   hamburger: {
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
 
   hamburgerText: {
-    color: "#E8F5E9",
+    color: "#FBF1DC",
     fontSize: 24,
     fontWeight: "bold",
   },
@@ -280,11 +280,11 @@ const styles = StyleSheet.create({
     bottom: 30,
     left: 20,
     right: 20,
-    backgroundColor: "#0E1A14",
+    backgroundColor: "#2A1B0F",
     borderRadius: 16,
     padding: 15,
     borderWidth: 1.5,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
   },
 
   overlayImage: {
@@ -297,26 +297,26 @@ const styles = StyleSheet.create({
   overlayTitle: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#E8F5E9",
+    color: "#FBF1DC",
     marginTop: 10,
   },
 
   overlaySubtitle: {
     fontSize: 14,
-    color: "#8DBFA1",
+    color: "#E0C597",
     marginBottom: 10,
   },
 
   overlayButton: {
     marginTop: 10,
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     padding: 12,
     borderRadius: 10,
     alignItems: "center",
   },
 
   overlayButtonText: {
-    color: "#EAF4EE",
+    color: "#FBF1DC",
     fontWeight: "700",
   },
 
@@ -340,34 +340,34 @@ const styles = StyleSheet.create({
   menu: {
     width: "75%",
     height: "100%",
-    backgroundColor: "#0E1A14",
+    backgroundColor: "#2A1B0F",
     paddingHorizontal: 20,
     paddingTop: 10,
     borderLeftWidth: 2,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
   },
 
   menuTitle: {
     fontSize: 20,
     fontWeight: "800",
-    color: "#E8F5E9",
+    color: "#FBF1DC",
     marginBottom: 5,
   },
 
   menuSubtitle: {
     fontSize: 14,
-    color: "#8DBFA1",
+    color: "#E0C597",
     marginBottom: 20,
   },
 
   menuButton: {
     paddingVertical: 15,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E5F3A",
+    borderBottomColor: "#6B4423",
   },
 
   menuButtonText: {
-    color: "#EAF4EE",
+    color: "#FBF1DC",
     fontSize: 16,
     fontWeight: "600",
   },

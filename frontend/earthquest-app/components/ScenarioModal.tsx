@@ -274,7 +274,7 @@ export default function ScenarioModal({
                   accessibilityLabel="Upload image"
                 >
                   {busy ? (
-                    <ActivityIndicator size="small" color="#EAF4EE" />
+                    <ActivityIndicator size="small" color="#FBF1DC" />
                   ) : (
                     <Text style={styles.toolIcon}>＋</Text>
                   )}
@@ -341,7 +341,7 @@ export default function ScenarioModal({
               </View>
             )}
 
-            {loading && <ActivityIndicator color="#74B08A" style={{ marginTop: 8 }} />}
+            {loading && <ActivityIndicator color="#D9A85C" style={{ marginTop: 8 }} />}
 
             {!!description && <Text style={styles.description}>{description}</Text>}
 
@@ -362,7 +362,7 @@ export default function ScenarioModal({
                   multiline
                   maxLength={2000}
                   placeholder="Text shown to players (leave empty to use the default)"
-                  placeholderTextColor="#5B7B69"
+                  placeholderTextColor="#7A5C3E"
                 />
                 <TouchableOpacity style={styles.secondary} onPress={saveText} disabled={busy}>
                   <Text style={styles.secondaryText}>Save text</Text>
@@ -387,7 +387,7 @@ export default function ScenarioModal({
                         onEndEditing={() => saveCaption(img)}
                         maxLength={200}
                         placeholder={content?.customized ? "Caption" : "Caption (after first change)"}
-                        placeholderTextColor="#5B7B69"
+                        placeholderTextColor="#7A5C3E"
                       />
                     </View>
                     <View style={styles.rowButtons}>
@@ -409,7 +409,7 @@ export default function ScenarioModal({
 
                 <TouchableOpacity style={styles.primary} onPress={pickAndUpload} disabled={busy}>
                   {busy ? (
-                    <ActivityIndicator color="#EAF4EE" />
+                    <ActivityIndicator color="#FBF1DC" />
                   ) : (
                     <Text style={styles.primaryText}>＋ Upload image from device</Text>
                   )}
@@ -434,11 +434,11 @@ const styles = StyleSheet.create({
   },
   card: {
     maxHeight: "82%",
-    backgroundColor: "#0E1A14",
+    backgroundColor: "#2A1B0F",
     borderRadius: 16,
     padding: CARD_PADDING,
     borderWidth: 1.5,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
   },
   close: {
     position: "absolute",
@@ -451,34 +451,34 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   closeText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  title: { fontSize: 18, fontWeight: "800", color: "#E8F5E9", paddingRight: 36 },
-  subtitle: { fontSize: 14, color: "#8DBFA1", marginBottom: 10 },
+  title: { fontSize: 18, fontWeight: "800", color: "#FBF1DC", paddingRight: 36 },
+  subtitle: { fontSize: 14, color: "#E0C597", marginBottom: 10 },
   image: { height: 190, borderRadius: 10, marginTop: 6 },
-  empty: { backgroundColor: "#13271D", justifyContent: "center", alignItems: "center" },
-  emptyText: { color: "#5B7B69" },
-  caption: { color: "#BFE0CB", fontSize: 13, marginTop: 6 },
+  empty: { backgroundColor: "#3F2A18", justifyContent: "center", alignItems: "center" },
+  emptyText: { color: "#7A5C3E" },
+  caption: { color: "#EAD6AE", fontSize: 13, marginTop: 6 },
   dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 8 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#2B4A39", marginHorizontal: 3 },
-  dotActive: { backgroundColor: "#74B08A" },
-  counter: { color: "#8DBFA1", fontSize: 12, marginLeft: 8 },
-  description: { color: "#CFE8D8", fontSize: 14, lineHeight: 20, marginTop: 12 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#6B4423", marginHorizontal: 3 },
+  dotActive: { backgroundColor: "#D9A85C" },
+  counter: { color: "#E0C597", fontSize: 12, marginLeft: 8 },
+  description: { color: "#F0E0BE", fontSize: 14, lineHeight: 20, marginTop: 12 },
   primary: {
     marginTop: 14,
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     padding: 12,
     borderRadius: 10,
     alignItems: "center",
   },
-  primaryText: { color: "#EAF4EE", fontWeight: "700" },
+  primaryText: { color: "#FBF1DC", fontWeight: "700" },
   secondary: {
     marginTop: 8,
     borderWidth: 1,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
     padding: 10,
     borderRadius: 10,
     alignItems: "center",
   },
-  secondaryText: { color: "#BFE0CB", fontWeight: "600" },
+  secondaryText: { color: "#EAD6AE", fontWeight: "600" },
   toolbar: {
     flexDirection: "row",
     alignItems: "center",
@@ -488,8 +488,8 @@ const styles = StyleSheet.create({
   },
   adminBadge: {
     marginRight: "auto",
-    color: "#0E1A14",
-    backgroundColor: "#74B08A",
+    color: "#2A1B0F",
+    backgroundColor: "#D9A85C",
     fontSize: 11,
     fontWeight: "800",
     paddingHorizontal: 8,
@@ -501,36 +501,36 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     borderWidth: 1,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
     alignItems: "center",
     justifyContent: "center",
   },
-  toolBtnOn: { backgroundColor: "#2F8A58" },
+  toolBtnOn: { backgroundColor: "#A8742F" },
   toolBtnOff: { opacity: 0.35 },
-  toolIcon: { color: "#EAF4EE", fontSize: 20, lineHeight: 24 },
+  toolIcon: { color: "#FBF1DC", fontSize: 20, lineHeight: 24 },
   admin: {
     marginTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#1E5F3A",
+    borderTopColor: "#6B4423",
     paddingTop: 12,
   },
-  label: { color: "#8DBFA1", fontSize: 13, fontWeight: "700", marginBottom: 6 },
+  label: { color: "#E0C597", fontSize: 13, fontWeight: "700", marginBottom: 6 },
   input: {
-    backgroundColor: "#13271D",
-    color: "#EAF4EE",
+    backgroundColor: "#3F2A18",
+    color: "#FBF1DC",
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#245238",
+    borderColor: "#6B4423",
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
   multiline: { minHeight: 80, textAlignVertical: "top" },
   error: { color: "#E57373", marginBottom: 8 },
   row: { flexDirection: "row", alignItems: "center", marginTop: 10, gap: 8 },
-  thumb: { width: 56, height: 42, borderRadius: 6, backgroundColor: "#13271D" },
+  thumb: { width: 56, height: 42, borderRadius: 6, backgroundColor: "#3F2A18" },
   rowButtons: { flexDirection: "row", alignItems: "center", gap: 10 },
-  icon: { color: "#BFE0CB", fontSize: 18, paddingHorizontal: 2 },
+  icon: { color: "#EAD6AE", fontSize: 18, paddingHorizontal: 2 },
   iconOff: { opacity: 0.25 },
 });

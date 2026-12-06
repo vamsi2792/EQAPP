@@ -2,7 +2,7 @@ import React from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { SU_CATEGORIES, SUCategoryScores } from "../utils/suScore";
 
-const SCORE_COLORS = ["#EAF4EE", "#CFE9D6", "#8ECF9D", "#37A455", "#087A24"];
+const SCORE_COLORS = ["#FBF1DC", "#CFE9D6", "#8ECF9D", "#37A455", "#087A24"];
 
 type Props = {
   scores: SUCategoryScores;
@@ -77,7 +77,7 @@ export default function SUBadge({ scores, size = 160, showLabels = false }: Prop
         >
           <Image
             source={{ uri: "https://cdn-icons-png.flaticon.com/512/1892/1892751.png" }}
-            style={{ width: size * 0.34, height: size * 0.34, tintColor: "#EAF4EE" }}
+            style={{ width: size * 0.34, height: size * 0.34, tintColor: "#FBF1DC" }}
             resizeMode="contain"
           />
         </View>
@@ -102,8 +102,8 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignItems: "center",
-    backgroundColor: "#0E1A14",
-    borderColor: "#74B08A",
+    backgroundColor: "#2A1B0F",
+    borderColor: "#D9A85C",
     borderWidth: 2,
     justifyContent: "center",
     overflow: "hidden",
@@ -113,15 +113,15 @@ const styles = StyleSheet.create({
     position: "absolute",
   },
   divider: {
-    backgroundColor: "#0E1A14",
+    backgroundColor: "#2A1B0F",
     position: "absolute",
     width: 2,
     zIndex: 5,
   },
   inner: {
     alignItems: "center",
-    backgroundColor: "#0E1A14",
-    borderColor: "#1E5F3A",
+    backgroundColor: "#2A1B0F",
+    borderColor: "#6B4423",
     borderWidth: 1.5,
     justifyContent: "center",
     zIndex: 10,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   legendText: {
-    color: "#C8E6C9",
+    color: "#EAD6AE",
     fontSize: 11,
     marginHorizontal: 5,
     marginVertical: 2,

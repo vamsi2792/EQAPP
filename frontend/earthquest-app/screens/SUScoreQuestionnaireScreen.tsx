@@ -19,6 +19,7 @@ import {
   SUAnswers,
   SUScoreValue,
 } from "../utils/suScore";
+import ScreenBackground from "../components/ScreenBackground";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -105,95 +106,96 @@ export default function SUScoreQuestionnaireScreen({ navigation }: any) {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Personal SUscore</Text>
-        <View style={{ width: 48 }} />
-      </View>
-
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.summary}>
-          <SUBadge scores={categoryScores} size={170} showLabels />
-          <Text style={styles.scoreText}>{totalScore}/48</Text>
-          <Text style={styles.scoreSubtext}>
-            Each wedge is the rounded average of its three answers.
-          </Text>
+    <ScreenBackground>
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Text style={styles.backText}>Back</Text>
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Personal SUscore</Text>
+          <View style={{ width: 48 }} />
         </View>
 
-        <View style={styles.scaleCard}>
-          <Text style={styles.scaleTitle}>Scale</Text>
-          {SU_SCALE_LABELS.map((label, index) => (
-            <Text key={label} style={styles.scaleText}>
-              {index} = {label}
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.summary}>
+            <SUBadge scores={categoryScores} size={170} showLabels />
+            <Text style={styles.scoreText}>{totalScore}/48</Text>
+            <Text style={styles.scoreSubtext}>
+              Each wedge is the rounded average of its three answers.
             </Text>
-          ))}
-        </View>
+          </View>
 
-        {SU_CATEGORIES.map((category, categoryIndex) => (
-          <View key={category.id} style={styles.categoryCard}>
-            <View style={styles.categoryHeader}>
-              <Text style={styles.categoryTitle}>
-                {categoryIndex + 1}. {category.label}
+          <View style={styles.scaleCard}>
+            <Text style={styles.scaleTitle}>Scale</Text>
+            {SU_SCALE_LABELS.map((label, index) => (
+              <Text key={label} style={styles.scaleText}>
+                {index} = {label}
               </Text>
-              <Text style={styles.categoryScore}>
-                {categoryScores[category.id] ?? 0}/4
-              </Text>
-            </View>
-
-            {category.questions.map((question) => (
-              <View key={question.id} style={styles.questionBlock}>
-                <Text style={styles.questionText}>{question.text}</Text>
-                <View style={styles.optionRow}>
-                  {[0, 1, 2, 3, 4].map((value) => {
-                    const selected = answers[question.id] === value;
-                    return (
-                      <Pressable
-                        key={value}
-                        onPress={() => setAnswer(question.id, value as SUScoreValue)}
-                        style={[styles.optionButton, selected && styles.optionSelected]}
-                      >
-                        <Text
-                          style={[
-                            styles.optionText,
-                            selected && styles.optionTextSelected,
-                          ]}
-                        >
-                          {value}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
             ))}
           </View>
-        ))}
 
-        <TouchableOpacity
-          style={[styles.saveButton, saving && { opacity: 0.65 }]}
-          onPress={saveScore}
-          disabled={saving}
-        >
-          <Text style={styles.saveText}>
-            {saving ? "Saving..." : "Save SUBadge Score"}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+          {SU_CATEGORIES.map((category, categoryIndex) => (
+            <View key={category.id} style={styles.categoryCard}>
+              <View style={styles.categoryHeader}>
+                <Text style={styles.categoryTitle}>
+                  {categoryIndex + 1}. {category.label}
+                </Text>
+                <Text style={styles.categoryScore}>
+                  {categoryScores[category.id] ?? 0}/4
+                </Text>
+              </View>
+
+              {category.questions.map((question) => (
+                <View key={question.id} style={styles.questionBlock}>
+                  <Text style={styles.questionText}>{question.text}</Text>
+                  <View style={styles.optionRow}>
+                    {[0, 1, 2, 3, 4].map((value) => {
+                      const selected = answers[question.id] === value;
+                      return (
+                        <Pressable
+                          key={value}
+                          onPress={() => setAnswer(question.id, value as SUScoreValue)}
+                          style={[styles.optionButton, selected && styles.optionSelected]}
+                        >
+                          <Text
+                            style={[
+                              styles.optionText,
+                              selected && styles.optionTextSelected,
+                            ]}
+                          >
+                            {value}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              ))}
+            </View>
+          ))}
+
+          <TouchableOpacity
+            style={[styles.saveButton, saving && { opacity: 0.65 }]}
+            onPress={saveScore}
+            disabled={saving}
+          >
+            <Text style={styles.saveText}>
+              {saving ? "Saving..." : "Save SUBadge Score"}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#0E1A14",
     flex: 1,
   },
   header: {
     alignItems: "center",
-    borderBottomColor: "#1E5F3A",
+    borderBottomColor: "#6B4423",
     borderBottomWidth: 1,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -202,12 +204,12 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   backText: {
-    color: "#74B08A",
+    color: "#6B4423",
     fontSize: 15,
     fontWeight: "700",
   },
   headerTitle: {
-    color: "#E8F5E9",
+    color: "#2E1E10",
     fontSize: 20,
     fontWeight: "800",
   },
@@ -215,45 +217,45 @@ const styles = StyleSheet.create({
     padding: 18,
     paddingBottom: 40,
   },
-  summary: {
+  summary: { backgroundColor: "#46301B", borderRadius: 12, padding: 16,
     alignItems: "center",
     marginBottom: 18,
   },
   scoreText: {
-    color: "#E8F5E9",
+    color: "#FBF1DC",
     fontSize: 30,
     fontWeight: "900",
     marginTop: 14,
   },
   scoreSubtext: {
-    color: "#8DBFA1",
+    color: "#E0C597",
     fontSize: 13,
     lineHeight: 18,
     marginTop: 4,
     textAlign: "center",
   },
   scaleCard: {
-    backgroundColor: "#123524",
-    borderColor: "#1E5F3A",
+    backgroundColor: "#46301B",
+    borderColor: "#6B4423",
     borderRadius: 8,
     borderWidth: 1,
     marginBottom: 16,
     padding: 14,
   },
   scaleTitle: {
-    color: "#EAF4EE",
+    color: "#FBF1DC",
     fontSize: 16,
     fontWeight: "800",
     marginBottom: 8,
   },
   scaleText: {
-    color: "#C8E6C9",
+    color: "#EAD6AE",
     fontSize: 12,
     marginBottom: 4,
   },
   categoryCard: {
-    backgroundColor: "#1E5F3A",
-    borderColor: "#74B08A",
+    backgroundColor: "#6B4423",
+    borderColor: "#D9A85C",
     borderRadius: 8,
     borderWidth: 1.5,
     marginBottom: 16,
@@ -266,7 +268,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   categoryTitle: {
-    color: "#EAF4EE",
+    color: "#FBF1DC",
     flex: 1,
     fontSize: 17,
     fontWeight: "800",
@@ -278,13 +280,13 @@ const styles = StyleSheet.create({
     fontWeight: "900",
   },
   questionBlock: {
-    borderTopColor: "rgba(232,245,233,0.18)",
+    borderTopColor: "rgba(251,241,220,0.18)",
     borderTopWidth: 1,
     paddingTop: 12,
     marginTop: 12,
   },
   questionText: {
-    color: "#EAF4EE",
+    color: "#FBF1DC",
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 10,
@@ -295,8 +297,8 @@ const styles = StyleSheet.create({
   },
   optionButton: {
     alignItems: "center",
-    backgroundColor: "#123524",
-    borderColor: "#74B08A",
+    backgroundColor: "#46301B",
+    borderColor: "#D9A85C",
     borderRadius: 8,
     borderWidth: 1,
     height: 42,
@@ -304,25 +306,25 @@ const styles = StyleSheet.create({
     width: "18%",
   },
   optionSelected: {
-    backgroundColor: "#EAF4EE",
+    backgroundColor: "#FBF1DC",
   },
   optionText: {
-    color: "#EAF4EE",
+    color: "#FBF1DC",
     fontSize: 16,
     fontWeight: "800",
   },
   optionTextSelected: {
-    color: "#0E1A14",
+    color: "#2A1B0F",
   },
   saveButton: {
     alignItems: "center",
-    backgroundColor: "#74B08A",
+    backgroundColor: "#D9A85C",
     borderRadius: 8,
     marginTop: 6,
     padding: 18,
   },
   saveText: {
-    color: "#0E1A14",
+    color: "#2A1B0F",
     fontSize: 16,
     fontWeight: "900",
   },

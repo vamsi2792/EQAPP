@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useState } from "react";
+import ScreenBackground from "../../components/ScreenBackground";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -56,49 +57,51 @@ export default function VerifyEmailScreen({ route, navigation }: any) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Verify Email</Text>
-      <Text style={styles.subtitle}>Enter OTP sent to {email}</Text>
+    <ScreenBackground>
+      <View style={styles.container}>
+        <Text style={styles.title}>Verify Email</Text>
+        <Text style={styles.subtitle}>Enter OTP sent to {email}</Text>
 
-      <TextInput
-        placeholder="Enter OTP"
-        style={styles.input}
-        keyboardType="numeric"
-        value={otp}
-        onChangeText={setOtp}
-      />
+        <TextInput
+          placeholder="Enter OTP"
+          style={styles.input}
+          keyboardType="numeric"
+          value={otp}
+          onChangeText={setOtp}
+        />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      <Pressable style={styles.button} onPress={handleVerify}>
-        <Text style={styles.buttonText}>
-          {loading ? "Verifying..." : "Verify"}
-        </Text>
-      </Pressable>
+        <Pressable style={styles.button} onPress={handleVerify}>
+          <Text style={styles.buttonText}>
+            {loading ? "Verifying..." : "Verify"}
+          </Text>
+        </Pressable>
 
-      <Pressable onPress={handleResend}>
-        <Text style={styles.link}>Resend OTP</Text>
-      </Pressable>
-    </View>
+        <Pressable onPress={handleResend}>
+          <Text style={styles.link}>Resend OTP</Text>
+        </Pressable>
+      </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", padding: 24 },
-  title: { fontSize: 22, fontWeight: "700", textAlign: "center" },
-  subtitle: { textAlign: "center", marginVertical: 10 },
-  input: {
+  title: { color: "#2E1E10", fontSize: 22, fontWeight: "700", textAlign: "center" },
+  subtitle: { color: "#4A3420", textAlign: "center", marginVertical: 10 },
+  input: { color: "#2E1E10", borderColor: "#DCC8A5", backgroundColor: "#FFFFFF",
     borderWidth: 1,
     padding: 14,
     borderRadius: 12,
     marginVertical: 12,
   },
   button: {
-    backgroundColor: "#74B08A",
+    backgroundColor: "#D9A85C",
     padding: 14,
     borderRadius: 12,
   },
   buttonText: { textAlign: "center", fontWeight: "700" },
-  link: { textAlign: "center", marginTop: 12, color: "#3C8D65" },
-  error: { color: "red", textAlign: "center" },
+  link: { textAlign: "center", marginTop: 12, color: "#6B4423" },
+  error: { color: "#9B1C1C", textAlign: "center" },
 });

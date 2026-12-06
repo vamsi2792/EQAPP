@@ -9,6 +9,7 @@ import {
   Alert,
   Linking,
 } from "react-native";
+import ScreenBackground from "../components/ScreenBackground";
 
 const STORE_URL = process.env.EXPO_PUBLIC_STORE_URL || "https://earthquest.com";
 
@@ -128,42 +129,43 @@ export default function StorefrontScreen({ navigation }: any) {
                 <Text style={styles.priceText}>$10 <Text style={styles.perYear}>Annually</Text></Text>
              </View>
           </View>
-          <Text style={{color: '#74B08A', fontSize: 18, fontWeight: 'bold'}}>↗</Text>
+          <Text style={{color: '#D9A85C', fontSize: 18, fontWeight: 'bold'}}>↗</Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* TOP HEADER */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>←</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>EarthQuest Storefront</Text>
-        <View style={{ width: 40 }} />
-      </View>
+    <ScreenBackground>
+      <SafeAreaView style={styles.container}>
+        {/* TOP HEADER */}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+            <Text style={styles.backButtonText}>←</Text>
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>EarthQuest Storefront</Text>
+          <View style={{ width: 40 }} />
+        </View>
 
-      {/* SCROLLABLE GRID & FOOTER */}
-      <FlatList
-        data={STORE_PRODUCTS}
-        keyExtractor={(item) => item.id}
-        numColumns={2}
-        contentContainerStyle={styles.listContent}
-        columnWrapperStyle={styles.rowWrapper}
-        renderItem={renderProductCard}
-        showsVerticalScrollIndicator={false}
-        ListFooterComponent={renderMembershipFooter} // 👈 Appends the membership table directly to the bottom
-      />
-    </SafeAreaView>
+        {/* SCROLLABLE GRID & FOOTER */}
+        <FlatList
+          data={STORE_PRODUCTS}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          contentContainerStyle={styles.listContent}
+          columnWrapperStyle={styles.rowWrapper}
+          renderItem={renderProductCard}
+          showsVerticalScrollIndicator={false}
+          ListFooterComponent={renderMembershipFooter} // 👈 Appends the membership table directly to the bottom
+        />
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0E1A14",
   },
   
   /* HEADER STYLES */
@@ -175,11 +177,11 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E5F3A",
+    borderBottomColor: "#6B4423",
   },
   backButton: { padding: 5 },
-  backButtonText: { fontSize: 28, color: "#E8F5E9", fontWeight: "bold" },
-  headerTitle: { fontSize: 24, fontWeight: "900", color: "#E8F5E9", letterSpacing: 0.5 },
+  backButtonText: { fontSize: 28, color: "#2E1E10", fontWeight: "bold" },
+  headerTitle: { fontSize: 24, fontWeight: "900", color: "#2E1E10", letterSpacing: 0.5 },
 
   /* GRID STYLES */
   listContent: { padding: 15, paddingBottom: 40 },
@@ -188,27 +190,27 @@ const styles = StyleSheet.create({
   /* CARD STYLES */
   cardContainer: {
     width: "48%", 
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
     position: "relative", 
   },
   imageBox: {
     width: "100%",
     aspectRatio: 1,
-    backgroundColor: "#123524",
+    backgroundColor: "#46301B",
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 12,
   },
   imageIcon: { fontSize: 32 },
-  productTitle: { fontSize: 13, fontWeight: "900", color: "#E8F5E9", marginBottom: 6, lineHeight: 18 },
-  productDesc: { fontSize: 11, color: "#8DBFA1", lineHeight: 15, marginBottom: 25 },
+  productTitle: { fontSize: 13, fontWeight: "900", color: "#FBF1DC", marginBottom: 6, lineHeight: 18 },
+  productDesc: { fontSize: 11, color: "#E0C597", lineHeight: 15, marginBottom: 25 },
   
   addButton: {
     position: "absolute",
@@ -217,13 +219,13 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#EAF4EE",
+    backgroundColor: "#FBF1DC",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1.5,
-    borderColor: "#0E1A14",
+    borderColor: "#2A1B0F",
   },
-  addButtonText: { fontSize: 20, fontWeight: "600", color: "#0E1A14", marginTop: -2 },
+  addButtonText: { fontSize: 20, fontWeight: "600", color: "#2A1B0F", marginTop: -2 },
 
   /* MEMBERSHIP FOOTER STYLES */
   footerContainer: {
@@ -234,47 +236,47 @@ const styles = StyleSheet.create({
   footerHeaderTitle: {
     fontSize: 26,
     fontWeight: "900",
-    color: "#E8F5E9",
+    color: "#2E1E10",
     marginBottom: 25,
   },
   tableHeader: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#1E5F3A',
+    borderBottomColor: '#6B4423',
     paddingBottom: 12,
     marginBottom: 8,
   },
-  featureHeaderColumn: { flex: 2, color: '#8DBFA1', fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
-  statusHeaderColumn: { flex: 1, color: '#8DBFA1', fontSize: 11, fontWeight: '800', textAlign: 'center', letterSpacing: 0.5 },
+  featureHeaderColumn: { flex: 2, color: "#4A3420", fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
+  statusHeaderColumn: { flex: 1, color: "#4A3420", fontSize: 11, fontWeight: '800', textAlign: 'center', letterSpacing: 0.5 },
   
   tableRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 16,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#1E5F3A',
+    borderBottomColor: "rgba(107,68,35,0.35)",
   },
-  featureText: { flex: 2, color: '#EAF4EE', fontSize: 13, fontWeight: '500', lineHeight: 18, paddingRight: 10 },
+  featureText: { flex: 2, color: "#2E1E10", fontSize: 13, fontWeight: '500', lineHeight: 18, paddingRight: 10 },
   checkCell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  checkMark: { color: "#EAF4EE", fontSize: 16, fontWeight: '600' },
-  dashMark: { color: '#1E5F3A', fontSize: 18, fontWeight: 'bold' },
+  checkMark: { color: "#2E1E10", fontSize: 16, fontWeight: '600' },
+  dashMark: { color: "#4A3420", fontSize: 18, fontWeight: 'bold' },
   
   upgradeSection: { marginTop: 40, alignItems: 'center' },
-  upgradeTitle: { color: '#EAF4EE', fontSize: 20, fontWeight: '700', marginBottom: 20 },
+  upgradeTitle: { color: "#2E1E10", fontSize: 20, fontWeight: '700', marginBottom: 20 },
   priceCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#1E5F3A',
+    backgroundColor: '#6B4423',
     width: '100%',
     padding: 20,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: '#74B08A',
+    borderColor: '#D9A85C',
   },
   cardLeft: { flexDirection: 'row', alignItems: 'center' },
   iconCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
-  membershipLabel: { color: '#8DBFA1', fontSize: 13, fontWeight: '600', marginBottom: 2 },
-  priceText: { color: '#EAF4EE', fontSize: 22, fontWeight: '900' },
-  perYear: { fontSize: 12, fontWeight: '400', color: '#8DBFA1' },
+  membershipLabel: { color: '#E0C597', fontSize: 13, fontWeight: '600', marginBottom: 2 },
+  priceText: { color: '#FBF1DC', fontSize: 22, fontWeight: '900' },
+  perYear: { fontSize: 12, fontWeight: '400', color: '#E0C597' },
 });

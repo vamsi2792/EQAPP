@@ -28,6 +28,7 @@ import {
   unblockUser,
 } from "../utils/chatApi";
 import { getChatSocket, sendOverSocket } from "../utils/chatSocket";
+import ScreenBackground from "../components/ScreenBackground";
 
 const MAX_LENGTH = 1000;
 
@@ -208,222 +209,224 @@ export default function ChatScreen({ route, navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12}>
-          <Text style={styles.back}>‹ Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.title} numberOfLines={1}>
-          {otherName}
-        </Text>
-        <TouchableOpacity
-          onPress={() => {
-            setSheetError("");
-            setMenuOpen(true);
-          }}
-          hitSlop={12}
-          accessibilityLabel="Chat options"
-          style={styles.menuButton}
-        >
-          <Text style={styles.menuDots}>⋯</Text>
-        </TouchableOpacity>
-      </View>
-
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator size="large" color="#74B08A" />
-          </View>
-        ) : (
-          <FlatList
-            ref={listRef}
-            inverted
-            data={messages}
-            keyExtractor={(m) => m.id}
-            onEndReached={loadOlder}
-            onEndReachedThreshold={0.3}
-            contentContainerStyle={styles.listContent}
-            ListFooterComponent={
-              loadingOlder ? <ActivityIndicator style={{ margin: 12 }} color="#74B08A" /> : undefined
-            }
-            ListEmptyComponent={
-              <Text style={[styles.empty, { transform: [{ scaleY: -1 }] }]}>
-                Say hello to {otherName}!
-              </Text>
-            }
-            renderItem={({ item }) => {
-              const mine = item.sender !== otherId;
-              return (
-                <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs]}>
-                  <Pressable
-                    // Long-press a message from the other player to report it.
-                    onLongPress={mine ? undefined : () => openReport(item)}
-                    delayLongPress={350}
-                    style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}
-                  >
-                    <Text style={styles.bubbleText}>{item.text}</Text>
-                    <Text style={styles.bubbleTime}>{formatTime(item.createdAt)}</Text>
-                  </Pressable>
-                </View>
-              );
-            }}
-          />
-        )}
-
-        {!!error && <Text style={styles.error}>{error}</Text>}
-
-        {blockedByMe ? (
-          <View style={styles.blockedBar}>
-            <Text style={styles.blockedText}>
-              You blocked {otherName}. Unblock them to send messages.
-            </Text>
-            <TouchableOpacity onPress={toggleBlock} disabled={working}>
-              <Text style={styles.blockedAction}>Unblock</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-        <View style={styles.inputBar}>
-          <TextInput
-            style={styles.input}
-            value={text}
-            onChangeText={setText}
-            placeholder="Message"
-            placeholderTextColor="#8DBFA1"
-            multiline
-            maxLength={MAX_LENGTH}
-          />
+    <ScreenBackground>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12}>
+            <Text style={styles.back}>‹ Back</Text>
+          </TouchableOpacity>
+          <Text style={styles.title} numberOfLines={1}>
+            {otherName}
+          </Text>
           <TouchableOpacity
-            style={[styles.sendButton, (!text.trim() || sending) && styles.sendDisabled]}
-            onPress={send}
-            disabled={!text.trim() || sending}
+            onPress={() => {
+              setSheetError("");
+              setMenuOpen(true);
+            }}
+            hitSlop={12}
+            accessibilityLabel="Chat options"
+            style={styles.menuButton}
           >
-            {sending ? (
-              <ActivityIndicator color="#EAF4EE" />
-            ) : (
-              <Text style={styles.sendText}>Send</Text>
-            )}
+            <Text style={styles.menuDots}>⋯</Text>
           </TouchableOpacity>
         </View>
-        )}
-      </KeyboardAvoidingView>
 
-      {/* ⋯ menu: block / unblock */}
-      <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        <Pressable style={styles.sheetBackdrop} onPress={() => setMenuOpen(false)}>
-          <Pressable style={styles.sheet} onPress={() => {}}>
-            <Text style={styles.sheetTitle}>
-              {blockedByMe ? `Unblock ${otherName}?` : `Block ${otherName}?`}
-            </Text>
-            <Text style={styles.sheetText}>
-              {blockedByMe
-                ? "You will both be able to message each other again."
-                : "Neither of you will be able to send messages to the other. You can still read your past messages, and they are not told that you blocked them."}
-            </Text>
-            {!!sheetError && <Text style={styles.error}>{sheetError}</Text>}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          {loading ? (
+            <View style={styles.center}>
+              <ActivityIndicator size="large" color="#D9A85C" />
+            </View>
+          ) : (
+            <FlatList
+              ref={listRef}
+              inverted
+              data={messages}
+              keyExtractor={(m) => m.id}
+              onEndReached={loadOlder}
+              onEndReachedThreshold={0.3}
+              contentContainerStyle={styles.listContent}
+              ListFooterComponent={
+                loadingOlder ? <ActivityIndicator style={{ margin: 12 }} color="#D9A85C" /> : undefined
+              }
+              ListEmptyComponent={
+                <Text style={[styles.empty, { transform: [{ scaleY: -1 }] }]}>
+                  Say hello to {otherName}!
+                </Text>
+              }
+              renderItem={({ item }) => {
+                const mine = item.sender !== otherId;
+                return (
+                  <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs]}>
+                    <Pressable
+                      // Long-press a message from the other player to report it.
+                      onLongPress={mine ? undefined : () => openReport(item)}
+                      delayLongPress={350}
+                      style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}
+                    >
+                      <Text style={styles.bubbleText}>{item.text}</Text>
+                      <Text style={styles.bubbleTime}>{formatTime(item.createdAt)}</Text>
+                    </Pressable>
+                  </View>
+                );
+              }}
+            />
+          )}
+
+          {!!error && <Text style={styles.error}>{error}</Text>}
+
+          {blockedByMe ? (
+            <View style={styles.blockedBar}>
+              <Text style={styles.blockedText}>
+                You blocked {otherName}. Unblock them to send messages.
+              </Text>
+              <TouchableOpacity onPress={toggleBlock} disabled={working}>
+                <Text style={styles.blockedAction}>Unblock</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+          <View style={styles.inputBar}>
+            <TextInput
+              style={styles.input}
+              value={text}
+              onChangeText={setText}
+              placeholder="Message"
+              placeholderTextColor="#E0C597"
+              multiline
+              maxLength={MAX_LENGTH}
+            />
             <TouchableOpacity
-              style={[styles.sheetPrimary, !blockedByMe && styles.sheetDanger]}
-              onPress={toggleBlock}
-              disabled={working}
+              style={[styles.sendButton, (!text.trim() || sending) && styles.sendDisabled]}
+              onPress={send}
+              disabled={!text.trim() || sending}
             >
-              {working ? (
-                <ActivityIndicator color="#EAF4EE" />
+              {sending ? (
+                <ActivityIndicator color="#FBF1DC" />
               ) : (
-                <Text style={styles.sheetPrimaryText}>{blockedByMe ? "Unblock" : "Block"}</Text>
+                <Text style={styles.sendText}>Send</Text>
               )}
             </TouchableOpacity>
-            <TouchableOpacity style={styles.sheetCancel} onPress={() => setMenuOpen(false)}>
-              <Text style={styles.sheetCancelText}>Cancel</Text>
-            </TouchableOpacity>
-          </Pressable>
-        </Pressable>
-      </Modal>
+          </View>
+          )}
+        </KeyboardAvoidingView>
 
-      {/* Report a message */}
-      <Modal visible={!!reportTarget} transparent animationType="slide" onRequestClose={closeReport}>
-        <Pressable style={styles.sheetBackdrop} onPress={closeReport}>
-          <Pressable style={styles.sheet} onPress={() => {}}>
-            {reportSent ? (
-              <>
-                <Text style={styles.sheetTitle}>Report sent</Text>
-                <Text style={styles.sheetText}>
-                  Thank you. An admin will review it.{blockedByMe ? "" : " You can also block this player."}
-                </Text>
-                {!!sheetError && <Text style={styles.error}>{sheetError}</Text>}
-                {!blockedByMe && (
+        {/* ⋯ menu: block / unblock */}
+        <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
+          <Pressable style={styles.sheetBackdrop} onPress={() => setMenuOpen(false)}>
+            <Pressable style={styles.sheet} onPress={() => {}}>
+              <Text style={styles.sheetTitle}>
+                {blockedByMe ? `Unblock ${otherName}?` : `Block ${otherName}?`}
+              </Text>
+              <Text style={styles.sheetText}>
+                {blockedByMe
+                  ? "You will both be able to message each other again."
+                  : "Neither of you will be able to send messages to the other. You can still read your past messages, and they are not told that you blocked them."}
+              </Text>
+              {!!sheetError && <Text style={[styles.error, styles.errorOnSheet]}>{sheetError}</Text>}
+              <TouchableOpacity
+                style={[styles.sheetPrimary, !blockedByMe && styles.sheetDanger]}
+                onPress={toggleBlock}
+                disabled={working}
+              >
+                {working ? (
+                  <ActivityIndicator color="#FBF1DC" />
+                ) : (
+                  <Text style={styles.sheetPrimaryText}>{blockedByMe ? "Unblock" : "Block"}</Text>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.sheetCancel} onPress={() => setMenuOpen(false)}>
+                <Text style={styles.sheetCancelText}>Cancel</Text>
+              </TouchableOpacity>
+            </Pressable>
+          </Pressable>
+        </Modal>
+
+        {/* Report a message */}
+        <Modal visible={!!reportTarget} transparent animationType="slide" onRequestClose={closeReport}>
+          <Pressable style={styles.sheetBackdrop} onPress={closeReport}>
+            <Pressable style={styles.sheet} onPress={() => {}}>
+              {reportSent ? (
+                <>
+                  <Text style={styles.sheetTitle}>Report sent</Text>
+                  <Text style={styles.sheetText}>
+                    Thank you. An admin will review it.{blockedByMe ? "" : " You can also block this player."}
+                  </Text>
+                  {!!sheetError && <Text style={[styles.error, styles.errorOnSheet]}>{sheetError}</Text>}
+                  {!blockedByMe && (
+                    <TouchableOpacity
+                      style={[styles.sheetPrimary, styles.sheetDanger]}
+                      onPress={blockAfterReport}
+                      disabled={working}
+                    >
+                      {working ? (
+                        <ActivityIndicator color="#FBF1DC" />
+                      ) : (
+                        <Text style={styles.sheetPrimaryText}>Block {otherName}</Text>
+                      )}
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity style={styles.sheetCancel} onPress={closeReport}>
+                    <Text style={styles.sheetCancelText}>Done</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.sheetTitle}>Report this message</Text>
+                  {!!reportTarget && (
+                    <Text style={styles.reportQuote} numberOfLines={3}>
+                      “{reportTarget.text}”
+                    </Text>
+                  )}
+                  {REPORT_REASONS.map((r) => (
+                    <TouchableOpacity
+                      key={r.id}
+                      style={[styles.reasonRow, reportReason === r.id && styles.reasonRowOn]}
+                      onPress={() => setReportReason(r.id)}
+                    >
+                      <Text style={styles.reasonText}>
+                        {reportReason === r.id ? "◉ " : "○ "}
+                        {r.label}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                  <TextInput
+                    style={styles.noteInput}
+                    value={reportNote}
+                    onChangeText={setReportNote}
+                    placeholder="Add details (optional)"
+                    placeholderTextColor="#E0C597"
+                    multiline
+                    maxLength={500}
+                  />
+                  {!!sheetError && <Text style={[styles.error, styles.errorOnSheet]}>{sheetError}</Text>}
                   <TouchableOpacity
-                    style={[styles.sheetPrimary, styles.sheetDanger]}
-                    onPress={blockAfterReport}
-                    disabled={working}
+                    style={[styles.sheetPrimary, !reportReason && styles.sendDisabled]}
+                    onPress={submitReport}
+                    disabled={!reportReason || working}
                   >
                     {working ? (
-                      <ActivityIndicator color="#EAF4EE" />
+                      <ActivityIndicator color="#FBF1DC" />
                     ) : (
-                      <Text style={styles.sheetPrimaryText}>Block {otherName}</Text>
+                      <Text style={styles.sheetPrimaryText}>Send report</Text>
                     )}
                   </TouchableOpacity>
-                )}
-                <TouchableOpacity style={styles.sheetCancel} onPress={closeReport}>
-                  <Text style={styles.sheetCancelText}>Done</Text>
-                </TouchableOpacity>
-              </>
-            ) : (
-              <>
-                <Text style={styles.sheetTitle}>Report this message</Text>
-                {!!reportTarget && (
-                  <Text style={styles.reportQuote} numberOfLines={3}>
-                    “{reportTarget.text}”
-                  </Text>
-                )}
-                {REPORT_REASONS.map((r) => (
-                  <TouchableOpacity
-                    key={r.id}
-                    style={[styles.reasonRow, reportReason === r.id && styles.reasonRowOn]}
-                    onPress={() => setReportReason(r.id)}
-                  >
-                    <Text style={styles.reasonText}>
-                      {reportReason === r.id ? "◉ " : "○ "}
-                      {r.label}
-                    </Text>
+                  <TouchableOpacity style={styles.sheetCancel} onPress={closeReport}>
+                    <Text style={styles.sheetCancelText}>Cancel</Text>
                   </TouchableOpacity>
-                ))}
-                <TextInput
-                  style={styles.noteInput}
-                  value={reportNote}
-                  onChangeText={setReportNote}
-                  placeholder="Add details (optional)"
-                  placeholderTextColor="#8DBFA1"
-                  multiline
-                  maxLength={500}
-                />
-                {!!sheetError && <Text style={styles.error}>{sheetError}</Text>}
-                <TouchableOpacity
-                  style={[styles.sheetPrimary, !reportReason && styles.sendDisabled]}
-                  onPress={submitReport}
-                  disabled={!reportReason || working}
-                >
-                  {working ? (
-                    <ActivityIndicator color="#EAF4EE" />
-                  ) : (
-                    <Text style={styles.sheetPrimaryText}>Send report</Text>
-                  )}
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.sheetCancel} onPress={closeReport}>
-                  <Text style={styles.sheetCancelText}>Cancel</Text>
-                </TouchableOpacity>
-              </>
-            )}
+                </>
+              )}
+            </Pressable>
           </Pressable>
-        </Pressable>
-      </Modal>
-    </SafeAreaView>
+        </Modal>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0E1A14" },
+  container: { flex: 1, },
 
   header: {
     flexDirection: "row",
@@ -432,53 +435,54 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E5F3A",
+    borderBottomColor: "#6B4423",
   },
-  back: { color: "#74B08A", fontSize: 16, fontWeight: "600", width: 50 },
-  title: { color: "#E8F5E9", fontSize: 18, fontWeight: "800", flex: 1, textAlign: "center" },
+  back: { color: "#6B4423", fontSize: 16, fontWeight: "600", width: 50 },
+  title: { color: "#2E1E10", fontSize: 18, fontWeight: "800", flex: 1, textAlign: "center" },
 
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  empty: { color: "#8DBFA1", textAlign: "center", padding: 30 },
+  empty: { color: "#4A3420", textAlign: "center", padding: 30 },
   listContent: { paddingHorizontal: 14, paddingVertical: 10 },
 
   bubbleRow: { marginVertical: 3, flexDirection: "row" },
   rowMine: { justifyContent: "flex-end" },
   rowTheirs: { justifyContent: "flex-start" },
   bubble: { maxWidth: "80%", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
-  bubbleMine: { backgroundColor: "#1E5F3A", borderBottomRightRadius: 4 },
+  bubbleMine: { backgroundColor: "#6B4423", borderBottomRightRadius: 4 },
   bubbleTheirs: {
-    backgroundColor: "#16301F",
+    backgroundColor: "#543A21",
     borderBottomLeftRadius: 4,
     borderWidth: 1,
-    borderColor: "#1E5F3A",
+    borderColor: "#6B4423",
   },
-  bubbleText: { color: "#EAF4EE", fontSize: 15, lineHeight: 20 },
-  bubbleTime: { color: "#8DBFA1", fontSize: 10, alignSelf: "flex-end", marginTop: 3 },
+  bubbleText: { color: "#FBF1DC", fontSize: 15, lineHeight: 20 },
+  bubbleTime: { color: "#E0C597", fontSize: 10, alignSelf: "flex-end", marginTop: 3 },
 
-  error: { color: "#FF8A80", textAlign: "center", paddingVertical: 6, paddingHorizontal: 14 },
+  error: { color: "#9B1C1C", textAlign: "center", paddingVertical: 6, paddingHorizontal: 14 },
 
+  errorOnSheet: { color: "#FF8A80" },
   inputBar: {
     flexDirection: "row",
     alignItems: "flex-end",
     padding: 10,
     borderTopWidth: 1,
-    borderTopColor: "#1E5F3A",
+    borderTopColor: "#6B4423",
   },
   input: {
     flex: 1,
     maxHeight: 110,
-    backgroundColor: "#13271C",
-    color: "#EAF4EE",
+    backgroundColor: "#3F2A18",
+    color: "#FBF1DC",
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
     borderWidth: 1,
-    borderColor: "#1E5F3A",
+    borderColor: "#6B4423",
   },
   sendButton: {
     marginLeft: 8,
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     borderRadius: 18,
     paddingHorizontal: 16,
     paddingVertical: 11,
@@ -488,45 +492,45 @@ const styles = StyleSheet.create({
   sendDisabled: { opacity: 0.5 },
 
   menuButton: { width: 50, alignItems: "flex-end" },
-  menuDots: { color: "#74B08A", fontSize: 26, fontWeight: "800", lineHeight: 26 },
+  menuDots: { color: "#6B4423", fontSize: 26, fontWeight: "800", lineHeight: 26 },
 
   blockedBar: {
     padding: 14,
     borderTopWidth: 1,
-    borderTopColor: "#1E5F3A",
+    borderTopColor: "#6B4423",
     alignItems: "center",
   },
-  blockedText: { color: "#8DBFA1", textAlign: "center", marginBottom: 8 },
-  blockedAction: { color: "#74B08A", fontSize: 16, fontWeight: "700" },
+  blockedText: { color: "#4A3420", textAlign: "center", marginBottom: 8 },
+  blockedAction: { color: "#6B4423", fontSize: 16, fontWeight: "700" },
 
   sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" },
   sheet: {
-    backgroundColor: "#0E1A14",
+    backgroundColor: "#2A1B0F",
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     borderWidth: 1.5,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
     padding: 20,
     paddingBottom: 30,
   },
-  sheetTitle: { color: "#E8F5E9", fontSize: 18, fontWeight: "800", marginBottom: 10 },
-  sheetText: { color: "#8DBFA1", fontSize: 14, lineHeight: 20, marginBottom: 14 },
+  sheetTitle: { color: "#FBF1DC", fontSize: 18, fontWeight: "800", marginBottom: 10 },
+  sheetText: { color: "#E0C597", fontSize: 14, lineHeight: 20, marginBottom: 14 },
   sheetPrimary: {
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     borderRadius: 12,
     paddingVertical: 13,
     alignItems: "center",
     marginTop: 8,
   },
   sheetDanger: { backgroundColor: "#8E2B2B" },
-  sheetPrimaryText: { color: "#EAF4EE", fontWeight: "700", fontSize: 15 },
+  sheetPrimaryText: { color: "#FBF1DC", fontWeight: "700", fontSize: 15 },
   sheetCancel: { paddingVertical: 13, alignItems: "center" },
-  sheetCancelText: { color: "#8DBFA1", fontSize: 15, fontWeight: "600" },
+  sheetCancelText: { color: "#E0C597", fontSize: 15, fontWeight: "600" },
 
   reportQuote: {
-    color: "#BFE0CB",
+    color: "#EAD6AE",
     fontStyle: "italic",
-    backgroundColor: "#13271C",
+    backgroundColor: "#3F2A18",
     borderRadius: 10,
     padding: 10,
     marginBottom: 12,
@@ -536,21 +540,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#16301F",
+    borderColor: "#543A21",
     marginBottom: 6,
   },
-  reasonRowOn: { borderColor: "#74B08A", backgroundColor: "#13271C" },
-  reasonText: { color: "#EAF4EE", fontSize: 15 },
+  reasonRowOn: { borderColor: "#D9A85C", backgroundColor: "#3F2A18" },
+  reasonText: { color: "#FBF1DC", fontSize: 15 },
   noteInput: {
-    backgroundColor: "#13271C",
-    color: "#EAF4EE",
+    backgroundColor: "#3F2A18",
+    color: "#FBF1DC",
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#1E5F3A",
+    borderColor: "#6B4423",
     padding: 10,
     minHeight: 60,
     marginTop: 6,
     textAlignVertical: "top",
   },
-  sendText: { color: "#EAF4EE", fontWeight: "700" },
+  sendText: { color: "#FBF1DC", fontWeight: "700" },
 });
