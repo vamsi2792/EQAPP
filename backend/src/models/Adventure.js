@@ -22,6 +22,9 @@ const AdventureSchema = new mongoose.Schema(
     // true = buying this adventure makes the buyer a Game Mentor (and they run it for a club).
     requiresGM: { type: Boolean, default: false },
 
+    // Stripe Price id (price_...) used when this adventure is bought. Unset = not for sale.
+    stripePriceId: { type: String, trim: true, default: "" },
+
     description: String,
 
     // Optional: only the old map endpoint pins adventures by location.
