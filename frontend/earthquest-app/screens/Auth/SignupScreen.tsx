@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useState } from "react";
 import SearchableDropdown from "../../components/SearchableDropdown";
+import ScreenBackground from "../../components/ScreenBackground";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -140,81 +141,83 @@ export default function SignupScreen({ navigation }: any) {
 };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <View style={styles.container}>
-        <View style={styles.card}>
-          <Text style={styles.progress}>Step {step} of 2</Text>
+    <ScreenBackground>
+      <KeyboardAvoidingView
+        style={styles.screen}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <View style={styles.container}>
+          <View style={styles.card}>
+            <Text style={styles.progress}>Step {step} of 2</Text>
 
-          {step === 1 && (
-            <>
-              <Text style={styles.title}>Create Account</Text>
+            {step === 1 && (
+              <>
+                <Text style={styles.title}>Create Account</Text>
 
-              <Input placeholder="First Name" value={firstName} onChangeText={setFirstName} />
-              <Input placeholder="Last Name" value={lastName} onChangeText={setLastName} />
-              <Input placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" />
+                <Input placeholder="First Name" value={firstName} onChangeText={setFirstName} />
+                <Input placeholder="Last Name" value={lastName} onChangeText={setLastName} />
+                <Input placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" />
 
-              <PasswordInput
-                placeholder="Password"
-                value={password}
-                onChangeText={setPassword}
-                showPassword={showPassword}
-                toggle={() => setShowPassword(!showPassword)}
-              />
+                <PasswordInput
+                  placeholder="Password"
+                  value={password}
+                  onChangeText={setPassword}
+                  showPassword={showPassword}
+                  toggle={() => setShowPassword(!showPassword)}
+                />
 
-              <PasswordInput
-                placeholder="Confirm Password"
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                showPassword={showPassword}
-              />
+                <PasswordInput
+                  placeholder="Confirm Password"
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  showPassword={showPassword}
+                />
 
-              {error && <Text style={styles.error}>{error}</Text>}
+                {error && <Text style={styles.error}>{error}</Text>}
 
-              <PrimaryButton text="Next" onPress={handleNext} />
-            </>
-          )}
+                <PrimaryButton text="Next" onPress={handleNext} />
+              </>
+            )}
 
-          {step === 2 && (
-            <>
-              <Text style={styles.title}>Player Identity</Text>
+            {step === 2 && (
+              <>
+                <Text style={styles.title}>Player Identity</Text>
 
-              <Input
-                placeholder="Username (letters, numbers, _)"
-                value={username}
-                onChangeText={setUsername}
-                maxLength={20}
-              />
+                <Input
+                  placeholder="Username (letters, numbers, _)"
+                  value={username}
+                  onChangeText={setUsername}
+                  maxLength={20}
+                />
 
-              <SearchableDropdown
-                placeholder="Age"
-                data={ageOptions}
-                value={age}
-                onSelect={setAge}
-                keyboardType="numeric"
-              />
+                <SearchableDropdown
+                  placeholder="Age"
+                  data={ageOptions}
+                  value={age}
+                  onSelect={setAge}
+                  keyboardType="numeric"
+                />
 
-              <SearchableDropdown placeholder="Gender" data={genderOptions} value={gender} onSelect={setGender} />
-              <SearchableDropdown placeholder="Race" data={raceOptions} value={ethnicity} onSelect={setEthnicity} />
-              <SearchableDropdown placeholder="Language" data={languageOptions} value={language} onSelect={setLanguage} />
-              <SearchableDropdown placeholder="Country" data={countryOptions} value={location} onSelect={setLocation} />
+                <SearchableDropdown placeholder="Gender" data={genderOptions} value={gender} onSelect={setGender} />
+                <SearchableDropdown placeholder="Race" data={raceOptions} value={ethnicity} onSelect={setEthnicity} />
+                <SearchableDropdown placeholder="Language" data={languageOptions} value={language} onSelect={setLanguage} />
+                <SearchableDropdown placeholder="Country" data={countryOptions} value={location} onSelect={setLocation} />
 
-              {error && <Text style={styles.error}>{error}</Text>}
+                {error && <Text style={styles.error}>{error}</Text>}
 
-              <PrimaryButton
-                text={loading ? "Creating..." : "Create Account"}
-                onPress={handleSignup}
-                disabled={loading}
-              />
+                <PrimaryButton
+                  text={loading ? "Creating..." : "Create Account"}
+                  onPress={handleSignup}
+                  disabled={loading}
+                />
 
-              {loading && <ActivityIndicator style={{ marginTop: 10 }} />}
-            </>
-          )}
+                {loading && <ActivityIndicator style={{ marginTop: 10 }} />}
+              </>
+            )}
+          </View>
         </View>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </ScreenBackground>
   );
 }
 
@@ -260,7 +263,6 @@ const PrimaryButton = ({ text, onPress, disabled }: any) => (
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#1E2A24",
   },
   container: {
     flex: 1,
@@ -277,7 +279,7 @@ const styles = StyleSheet.create({
   },
   progress: {
     textAlign: "center",
-    color: "#5F7D6C",
+    color: "#7A5C3E",
     marginBottom: 10,
   },
   title: {
@@ -288,7 +290,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: "#D5E3DB",
+    borderColor: "#DCC8A5",
     borderRadius: 14,
     padding: 14,
     marginBottom: 16,
@@ -298,7 +300,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#D5E3DB",
+    borderColor: "#DCC8A5",
     borderRadius: 14,
     paddingHorizontal: 14,
     marginBottom: 16,
@@ -309,7 +311,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   primaryButton: {
-    backgroundColor: "#74B08A",
+    backgroundColor: "#D9A85C",
     paddingVertical: 16,
     borderRadius: 16,
     marginTop: 12,
@@ -317,7 +319,7 @@ const styles = StyleSheet.create({
   primaryText: {
     textAlign: "center",
     fontWeight: "700",
-    color: "#0E1A14",
+    color: "#2A1B0F",
   },
   error: {
     color: "#C0392B",

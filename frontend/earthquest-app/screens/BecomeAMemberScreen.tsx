@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, SafeAreaView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import ScreenBackground from "../components/ScreenBackground";
 
 const BecomeAMemberScreen = ({ navigation }: any) => {
 
@@ -15,79 +16,80 @@ const BecomeAMemberScreen = ({ navigation }: any) => {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* ⬅️ Top Left Back Button */}
-      <TouchableOpacity 
-        style={styles.backArrow} 
-        onPress={() => navigation.goBack()}
-      >
-        <Ionicons name="arrow-back" size={28} color="#E8F5E9" />
-      </TouchableOpacity>
-
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.header}>Become an EarthQuest Member</Text>
-
-        {/* 📊 Table Header */}
-        <View style={styles.tableHeader}>
-          <Text style={styles.featureHeaderColumn}>WHAT'S INCLUDED</Text>
-          <Text style={styles.statusHeaderColumn}>REGISTERED</Text>
-          <Text style={styles.statusHeaderColumn}>MEMBER</Text>
-        </View>
-
-        {/* 📋 Table Rows */}
-        {features.map((item, index) => (
-          <View key={index} style={styles.row}>
-            <Text style={styles.featureText}>{item.label}</Text>
-            
-            <View style={styles.checkCell}>
-              {item.reg ? 
-                <Ionicons name="checkmark" size={20} color="#74B08A" /> : 
-                <Text style={styles.dash}>—</Text>
-              }
-            </View>
-
-            <View style={styles.checkCell}>
-              {item.mem ? 
-                <Ionicons name="checkmark-circle" size={22} color="#EAF4EE" /> : 
-                <Text style={styles.dash}>—</Text>
-              }
-            </View>
-          </View>
-        ))}
-
-        {/* 🚀 Subscription Card */}
-        <View style={styles.upgradeSection}>
-          <Text style={styles.upgradeTitle}>Upgrade on Our Website</Text>
-          
-          <TouchableOpacity 
-            style={styles.priceCard}
-            onPress={() => Linking.openURL('https://earthquest.com/membership')}
-          >
-            <View style={styles.cardLeft}>
-               <View style={styles.iconCircle}>
-                  <Ionicons name="star" size={24} color="#EAF4EE" />
-               </View>
-               <View>
-                  <Text style={styles.membershipLabel}>Membership</Text>
-                  <Text style={styles.priceText}>$10 <Text style={styles.perYear}>Annually</Text></Text>
-               </View>
-            </View>
-            <Ionicons name="open-outline" size={24} color="#74B08A" />
-          </TouchableOpacity>
-        </View>
-
-        <TouchableOpacity style={styles.footerLink} onPress={() => navigation.goBack()}>
-          <Text style={styles.footerLinkText}>Return to Main Menu</Text>
+    <ScreenBackground>
+      <SafeAreaView style={styles.container}>
+        {/* ⬅️ Top Left Back Button */}
+        <TouchableOpacity 
+          style={styles.backArrow} 
+          onPress={() => navigation.goBack()}
+        >
+          <Ionicons name="arrow-back" size={28} color="#2E1E10" />
         </TouchableOpacity>
-      </ScrollView>
-    </SafeAreaView>
+
+        <ScrollView contentContainerStyle={styles.content}>
+          <Text style={styles.header}>Become an EarthQuest Member</Text>
+
+          {/* 📊 Table Header */}
+          <View style={styles.tableHeader}>
+            <Text style={styles.featureHeaderColumn}>WHAT'S INCLUDED</Text>
+            <Text style={styles.statusHeaderColumn}>REGISTERED</Text>
+            <Text style={styles.statusHeaderColumn}>MEMBER</Text>
+          </View>
+
+          {/* 📋 Table Rows */}
+          {features.map((item, index) => (
+            <View key={index} style={styles.row}>
+              <Text style={styles.featureText}>{item.label}</Text>
+            
+              <View style={styles.checkCell}>
+                {item.reg ? 
+                  <Ionicons name="checkmark" size={20} color="#6B4423" /> : 
+                  <Text style={styles.dash}>—</Text>
+                }
+              </View>
+
+              <View style={styles.checkCell}>
+                {item.mem ? 
+                  <Ionicons name="checkmark-circle" size={22} color="#6B4423" /> : 
+                  <Text style={styles.dash}>—</Text>
+                }
+              </View>
+            </View>
+          ))}
+
+          {/* 🚀 Subscription Card */}
+          <View style={styles.upgradeSection}>
+            <Text style={styles.upgradeTitle}>Upgrade on Our Website</Text>
+          
+            <TouchableOpacity 
+              style={styles.priceCard}
+              onPress={() => Linking.openURL('https://earthquest.com/membership')}
+            >
+              <View style={styles.cardLeft}>
+                 <View style={styles.iconCircle}>
+                    <Ionicons name="star" size={24} color="#FBF1DC" />
+                 </View>
+                 <View>
+                    <Text style={styles.membershipLabel}>Membership</Text>
+                    <Text style={styles.priceText}>$10 <Text style={styles.perYear}>Annually</Text></Text>
+                 </View>
+              </View>
+              <Ionicons name="open-outline" size={24} color="#D9A85C" />
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity style={styles.footerLink} onPress={() => navigation.goBack()}>
+            <Text style={styles.footerLinkText}>Return to Main Menu</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0E1A14", 
   },
   backArrow: {
     position: 'absolute',
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
   header: {
     fontSize: 32,
     fontWeight: "900",
-    color: "#E8F5E9",
+    color: "#2E1E10",
     textAlign: 'center',
     marginBottom: 40,
     letterSpacing: 0.5,
@@ -112,20 +114,20 @@ const styles = StyleSheet.create({
   tableHeader: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#1E5F3A',
+    borderBottomColor: '#6B4423',
     paddingBottom: 12,
     marginBottom: 8,
   },
   featureHeaderColumn: {
     flex: 2.5,
-    color: '#8DBFA1',
+    color: "#4A3420",
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1,
   },
   statusHeaderColumn: {
     flex: 1,
-    color: '#8DBFA1',
+    color: "#4A3420",
     fontSize: 10,
     fontWeight: '800',
     textAlign: 'center',
@@ -136,11 +138,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 18,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#1E5F3A',
+    borderBottomColor: "rgba(107,68,35,0.35)",
   },
   featureText: {
     flex: 2.5,
-    color: '#EAF4EE',
+    color: "#2E1E10",
     fontSize: 14,
     fontWeight: '500',
     lineHeight: 20,
@@ -152,7 +154,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dash: {
-    color: '#1E5F3A',
+    color: "#4A3420",
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -161,7 +163,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   upgradeTitle: {
-    color: '#EAF4EE',
+    color: "#2E1E10",
     fontSize: 20,
     fontWeight: '700',
     marginBottom: 20,
@@ -170,12 +172,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#1E5F3A',
+    backgroundColor: '#6B4423',
     width: '100%',
     padding: 22,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: '#74B08A',
+    borderColor: '#D9A85C',
     shadowColor: '#000',
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -195,20 +197,20 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   membershipLabel: {
-    color: '#8DBFA1',
+    color: '#E0C597',
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 2,
   },
   priceText: {
-    color: '#EAF4EE',
+    color: '#FBF1DC',
     fontSize: 24,
     fontWeight: '900',
   },
   perYear: {
     fontSize: 13,
     fontWeight: '400',
-    color: '#8DBFA1',
+    color: '#E0C597',
   },
   footerLink: {
     marginTop: 40,
@@ -216,7 +218,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   footerLinkText: {
-    color: '#74B08A',
+    color: "#6B4423",
     fontSize: 14,
     fontWeight: '600',
     textDecorationLine: 'underline',

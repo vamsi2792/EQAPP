@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: "rgba(120, 180, 140, 0.25)",
+    backgroundColor: "rgba(217,168,92, 0.25)",
     top: "20%",
     left: "10%",
   },

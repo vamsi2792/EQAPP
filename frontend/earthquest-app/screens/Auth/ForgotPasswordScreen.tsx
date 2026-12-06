@@ -6,6 +6,7 @@ import {
   Pressable,
 } from "react-native";
 import { useState } from "react";
+import ScreenBackground from "../../components/ScreenBackground";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -34,39 +35,41 @@ export default function ForgotPasswordScreen({ navigation }: any) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Forgot Password</Text>
+    <ScreenBackground>
+      <View style={styles.container}>
+        <Text style={styles.title}>Forgot Password</Text>
 
-      <TextInput
-        placeholder="Enter your email"
-        style={styles.input}
-        value={email}
-        onChangeText={setEmail}
-      />
+        <TextInput
+          placeholder="Enter your email"
+          style={styles.input}
+          value={email}
+          onChangeText={setEmail}
+        />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      <Pressable style={styles.button} onPress={handleSendOtp}>
-        <Text style={styles.buttonText}>Send OTP</Text>
-      </Pressable>
-    </View>
+        <Pressable style={styles.button} onPress={handleSendOtp}>
+          <Text style={styles.buttonText}>Send OTP</Text>
+        </Pressable>
+      </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", padding: 24 },
-  title: { fontSize: 22, fontWeight: "700", textAlign: "center" },
-  input: {
+  title: { color: "#2E1E10", fontSize: 22, fontWeight: "700", textAlign: "center" },
+  input: { color: "#2E1E10", borderColor: "#DCC8A5", backgroundColor: "#FFFFFF",
     borderWidth: 1,
     padding: 14,
     borderRadius: 12,
     marginVertical: 12,
   },
   button: {
-    backgroundColor: "#74B08A",
+    backgroundColor: "#D9A85C",
     padding: 14,
     borderRadius: 12,
   },
   buttonText: { textAlign: "center", fontWeight: "700" },
-  error: { color: "red", textAlign: "center" },
+  error: { color: "#9B1C1C", textAlign: "center" },
 });

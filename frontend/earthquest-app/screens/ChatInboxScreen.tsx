@@ -23,6 +23,7 @@ import {
   openConversation,
 } from "../utils/chatApi";
 import { getChatSocket } from "../utils/chatSocket";
+import ScreenBackground from "../components/ScreenBackground";
 
 const formatTime = (iso: string) => {
   const d = new Date(iso);
@@ -115,132 +116,134 @@ export default function ChatInboxScreen({ navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12}>
-          <Text style={styles.headerAction}>‹ Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>Messages</Text>
-        <TouchableOpacity onPress={openPicker} hitSlop={12}>
-          <Text style={styles.headerAction}>＋ New</Text>
-        </TouchableOpacity>
-      </View>
-
-      {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color="#74B08A" />
+    <ScreenBackground>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12}>
+            <Text style={styles.headerAction}>‹ Back</Text>
+          </TouchableOpacity>
+          <Text style={styles.title}>Messages</Text>
+          <TouchableOpacity onPress={openPicker} hitSlop={12}>
+            <Text style={styles.headerAction}>＋ New</Text>
+          </TouchableOpacity>
         </View>
-      ) : (
-        <FlatList
-          data={conversations}
-          keyExtractor={(c) => c.id}
-          contentContainerStyle={conversations.length === 0 && styles.emptyWrap}
-          ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : undefined}
-          ListEmptyComponent={
-            <View style={styles.center}>
-              <Text style={styles.emptyTitle}>No conversations yet</Text>
-              <Text style={styles.emptyText}>
-                Tap “＋ New” to message a player from your club or adventure.
-              </Text>
-            </View>
-          }
-          renderItem={({ item }) => (
-            <Pressable
-              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-              onPress={() =>
-                navigation.navigate("Chat", {
-                  conversationId: item.id,
-                  otherId: item.other.id,
-                  otherName: displayName(item.other),
-                })
-              }
-            >
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>
-                  {(item.other.firstName?.[0] || "?").toUpperCase()}
+
+        {loading ? (
+          <View style={styles.center}>
+            <ActivityIndicator size="large" color="#D9A85C" />
+          </View>
+        ) : (
+          <FlatList
+            data={conversations}
+            keyExtractor={(c) => c.id}
+            contentContainerStyle={conversations.length === 0 && styles.emptyWrap}
+            ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : undefined}
+            ListEmptyComponent={
+              <View style={styles.center}>
+                <Text style={styles.emptyTitle}>No conversations yet</Text>
+                <Text style={styles.emptyText}>
+                  Tap “＋ New” to message a player from your club or adventure.
                 </Text>
               </View>
-              <View style={styles.rowBody}>
-                <View style={styles.rowTop}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {displayName(item.other)}
-                  </Text>
-                  {!!item.lastMessage && (
-                    <Text style={styles.time}>{formatTime(item.lastMessage.at)}</Text>
-                  )}
-                </View>
-                <Text style={styles.preview} numberOfLines={1}>
-                  {item.lastMessage
-                    ? `${item.lastMessage.sender === item.other.id ? "" : "You: "}${
-                        item.lastMessage.text
-                      }`
-                    : "No messages yet"}
-                </Text>
-              </View>
-            </Pressable>
-          )}
-        />
-      )}
-
-      {/* Who can I message? */}
-      <Modal
-        visible={pickerOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setPickerOpen(false)}
-      >
-        <View style={styles.modalBackdrop}>
-          <SafeAreaView style={styles.sheet}>
-            <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>New message</Text>
-              <TouchableOpacity onPress={() => setPickerOpen(false)} hitSlop={12}>
-                <Text style={styles.headerAction}>Close</Text>
-              </TouchableOpacity>
-            </View>
-
-            {!!pickerError && <Text style={styles.error}>{pickerError}</Text>}
-
-            {contacts === null && !pickerError ? (
-              <ActivityIndicator style={{ marginTop: 30 }} color="#74B08A" />
-            ) : (
-              <FlatList
-                data={contacts ?? []}
-                keyExtractor={(u) => u.id}
-                ListEmptyComponent={
-                  !pickerError ? (
-                    <Text style={styles.emptyText}>
-                      No one to message yet. Join a club or enter an adventure code to play with
-                      others, then you can chat with them here.
-                    </Text>
-                  ) : undefined
+            }
+            renderItem={({ item }) => (
+              <Pressable
+                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+                onPress={() =>
+                  navigation.navigate("Chat", {
+                    conversationId: item.id,
+                    otherId: item.other.id,
+                    otherName: displayName(item.other),
+                  })
                 }
-                renderItem={({ item }) => (
-                  <Pressable
-                    style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-                    onPress={() => startChat(item)}
-                  >
-                    <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>
-                        {(item.firstName?.[0] || "?").toUpperCase()}
-                      </Text>
-                    </View>
-                    <View style={styles.rowBody}>
-                      <Text style={styles.name}>{displayName(item)}</Text>
-                      {!!item.username && <Text style={styles.preview}>@{item.username}</Text>}
-                    </View>
-                  </Pressable>
-                )}
-              />
+              >
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>
+                    {(item.other.firstName?.[0] || "?").toUpperCase()}
+                  </Text>
+                </View>
+                <View style={styles.rowBody}>
+                  <View style={styles.rowTop}>
+                    <Text style={styles.name} numberOfLines={1}>
+                      {displayName(item.other)}
+                    </Text>
+                    {!!item.lastMessage && (
+                      <Text style={styles.time}>{formatTime(item.lastMessage.at)}</Text>
+                    )}
+                  </View>
+                  <Text style={styles.preview} numberOfLines={1}>
+                    {item.lastMessage
+                      ? `${item.lastMessage.sender === item.other.id ? "" : "You: "}${
+                          item.lastMessage.text
+                        }`
+                      : "No messages yet"}
+                  </Text>
+                </View>
+              </Pressable>
             )}
-          </SafeAreaView>
-        </View>
-      </Modal>
-    </SafeAreaView>
+          />
+        )}
+
+        {/* Who can I message? */}
+        <Modal
+          visible={pickerOpen}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setPickerOpen(false)}
+        >
+          <View style={styles.modalBackdrop}>
+            <SafeAreaView style={styles.sheet}>
+              <View style={styles.sheetHeader}>
+                <Text style={styles.sheetTitle}>New message</Text>
+                <TouchableOpacity onPress={() => setPickerOpen(false)} hitSlop={12}>
+                  <Text style={styles.headerAction}>Close</Text>
+                </TouchableOpacity>
+              </View>
+
+              {!!pickerError && <Text style={styles.error}>{pickerError}</Text>}
+
+              {contacts === null && !pickerError ? (
+                <ActivityIndicator style={{ marginTop: 30 }} color="#D9A85C" />
+              ) : (
+                <FlatList
+                  data={contacts ?? []}
+                  keyExtractor={(u) => u.id}
+                  ListEmptyComponent={
+                    !pickerError ? (
+                      <Text style={styles.emptyText}>
+                        No one to message yet. Join a club or enter an adventure code to play with
+                        others, then you can chat with them here.
+                      </Text>
+                    ) : undefined
+                  }
+                  renderItem={({ item }) => (
+                    <Pressable
+                      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+                      onPress={() => startChat(item)}
+                    >
+                      <View style={styles.avatar}>
+                        <Text style={styles.avatarText}>
+                          {(item.firstName?.[0] || "?").toUpperCase()}
+                        </Text>
+                      </View>
+                      <View style={styles.rowBody}>
+                        <Text style={styles.name}>{displayName(item)}</Text>
+                        {!!item.username && <Text style={styles.preview}>@{item.username}</Text>}
+                      </View>
+                    </Pressable>
+                  )}
+                />
+              )}
+            </SafeAreaView>
+          </View>
+        </Modal>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0E1A14" },
+  container: { flex: 1, },
 
   header: {
     flexDirection: "row",
@@ -249,16 +252,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E5F3A",
+    borderBottomColor: "#6B4423",
   },
-  title: { color: "#E8F5E9", fontSize: 20, fontWeight: "800" },
-  headerAction: { color: "#74B08A", fontSize: 16, fontWeight: "600" },
+  title: { color: "#2E1E10", fontSize: 20, fontWeight: "800" },
+  headerAction: { color: "#6B4423", fontSize: 16, fontWeight: "600" },
 
   center: { flex: 1, justifyContent: "center", alignItems: "center", padding: 30 },
   emptyWrap: { flexGrow: 1 },
-  emptyTitle: { color: "#E8F5E9", fontSize: 18, fontWeight: "700", marginBottom: 8 },
-  emptyText: { color: "#8DBFA1", fontSize: 14, textAlign: "center", padding: 20, lineHeight: 20 },
-  error: { color: "#FF8A80", textAlign: "center", padding: 12 },
+  emptyTitle: { color: "#2E1E10", fontSize: 18, fontWeight: "700", marginBottom: 8 },
+  emptyText: { color: "#4A3420", fontSize: 14, textAlign: "center", padding: 20, lineHeight: 20 },
+  error: { color: "#9B1C1C", textAlign: "center", padding: 12 },
 
   row: {
     flexDirection: "row",
@@ -266,34 +269,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#16301F",
+    borderBottomColor: "rgba(107,68,35,0.35)",
   },
-  rowPressed: { backgroundColor: "#13271C" },
+  rowPressed: { backgroundColor: "rgba(107,68,35,0.14)" },
   avatar: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 14,
   },
-  avatarText: { color: "#EAF4EE", fontSize: 18, fontWeight: "700" },
+  avatarText: { color: "#FBF1DC", fontSize: 18, fontWeight: "700" },
   rowBody: { flex: 1 },
   rowTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  name: { color: "#EAF4EE", fontSize: 16, fontWeight: "700", flexShrink: 1 },
-  time: { color: "#8DBFA1", fontSize: 12, marginLeft: 8 },
-  preview: { color: "#8DBFA1", fontSize: 14, marginTop: 2 },
+  name: { color: "#2E1E10", fontSize: 16, fontWeight: "700", flexShrink: 1 },
+  time: { color: "#4A3420", fontSize: 12, marginLeft: 8 },
+  preview: { color: "#4A3420", fontSize: 14, marginTop: 2 },
 
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" },
   sheet: {
     maxHeight: "75%",
     minHeight: "40%",
-    backgroundColor: "#0E1A14",
+    backgroundColor: "#F1DFB8",
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     borderWidth: 1.5,
-    borderColor: "#74B08A",
+    borderColor: "#D9A85C",
   },
   sheetHeader: {
     flexDirection: "row",
@@ -301,5 +304,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 18,
   },
-  sheetTitle: { color: "#E8F5E9", fontSize: 18, fontWeight: "800" },
+  sheetTitle: { color: "#2E1E10", fontSize: 18, fontWeight: "800" },
 });

@@ -10,6 +10,7 @@ import {
   Animated,
   Pressable,
 } from "react-native";
+import ScreenBackground from "../components/ScreenBackground";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -33,213 +34,214 @@ export default function AboutEarthQuest({ navigation }: any) {
   }, []);
 
   return (
-    <SafeAreaView style={styles.safe}>
-      {/* Back Button (same structure as hamburger icon) */}
-      <Pressable
-        style={({ pressed }) => [
-          styles.backButton,
-          pressed && styles.backPressed,
-        ]}
-        onPress={() => {
-          if (navigation.canGoBack()) {
-            navigation.goBack();
-          } else {
-            navigation.navigate("LandingScreen");
-          }
-        }}
-      >
-        <Text style={styles.backText}>←</Text>
-      </Pressable>
-
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* HERO */}
-        <Animated.View
-          style={[
-            styles.hero,
-            { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
+    <ScreenBackground>
+      <SafeAreaView style={styles.safe}>
+        {/* Back Button (same structure as hamburger icon) */}
+        <Pressable
+          style={({ pressed }) => [
+            styles.backButton,
+            pressed && styles.backPressed,
           ]}
+          onPress={() => {
+            if (navigation.canGoBack()) {
+              navigation.goBack();
+            } else {
+              navigation.navigate("LandingScreen");
+            }
+          }}
         >
-          <Text style={styles.title}>EarthQuest</Text>
+          <Text style={styles.backText}>←</Text>
+        </Pressable>
 
-          <Text style={styles.quote}>
-            “The unraveling of the planet’s fundamental systems is no game—but
-            solving this crisis into which we’ve stumbled is a great adventure,
-            as EarthQuest captures beautifully. It’s a step into the real
-            world.”
-          </Text>
+        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+          {/* HERO */}
+          <Animated.View
+            style={[
+              styles.hero,
+              { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
+            ]}
+          >
+            <Text style={styles.title}>EarthQuest</Text>
 
-          <Text style={styles.quoteAuthor}>
-            – Bill McKibben, Author, Activist and Founder of 350.org
-          </Text>
+            <Text style={styles.quote}>
+              “The unraveling of the planet’s fundamental systems is no game—but
+              solving this crisis into which we’ve stumbled is a great adventure,
+              as EarthQuest captures beautifully. It’s a step into the real
+              world.”
+            </Text>
 
-          <Image
-            source={require("../assets/EQ-PHB-Cover-Vanguardians-Group.png")}
-            style={styles.heroImage}
-            resizeMode="contain"
-          />
-        </Animated.View>
+            <Text style={styles.quoteAuthor}>
+              – Bill McKibben, Author, Activist and Founder of 350.org
+            </Text>
 
-        {/* WHAT IS EARTHQUEST */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>What is EarthQuest?</Text>
-
-          <Text style={styles.paragraph}>
-            EarthQuest is an augmented reality ecogame for engaging teams of
-            youth and young adults in game-based learning about climate change,
-            their local environment and civics. It blends tabletop simulation,
-            storytelling, group role-playing and a mobile app to create a
-            collaborative learning experience.
-          </Text>
-
-          <View style={styles.card}>
             <Image
-              source={require("../assets/Vanguardians_img.png")}
-              style={styles.image}
+              source={require("../assets/EQ-PHB-Cover-Vanguardians-Group.png")}
+              style={styles.heroImage}
               resizeMode="contain"
             />
-          </View>
+          </Animated.View>
 
-          <Text style={styles.paragraph}>
-            Players enter a realistic near-future world shaped by climate
-            change, environmental pollution and resource challenges. Through
-            teamwork and investigation they help communities transition toward
-            sustainable living.
-          </Text>
-        </View>
+          {/* WHAT IS EARTHQUEST */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>What is EarthQuest?</Text>
 
-        {/* GAME WORLD */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>The EarthQuest World</Text>
+            <Text style={styles.paragraph}>
+              EarthQuest is an augmented reality ecogame for engaging teams of
+              youth and young adults in game-based learning about climate change,
+              their local environment and civics. It blends tabletop simulation,
+              storytelling, group role-playing and a mobile app to create a
+              collaborative learning experience.
+            </Text>
 
-          <Text style={styles.paragraph}>
-            EarthQuest scenarios take place in watershed regions across the
-            United States in a near-future world impacted by climate change,
-            environmental degradation and resource conflicts.
-          </Text>
+            <View style={styles.card}>
+              <Image
+                source={require("../assets/Vanguardians_img.png")}
+                style={styles.image}
+                resizeMode="contain"
+              />
+            </View>
 
-          <View style={styles.vanguardianRow}>
-            <Image
-              source={require("../assets/Vanguardian-10.png")}
-              style={styles.vanguardianImage}
-              resizeMode="contain"
-            />
-            <Image
-              source={require("../assets/Vanguardian-12.png")}
-              style={styles.vanguardianImage}
-              resizeMode="contain"
-            />
-          </View>
-
-          <Text style={styles.paragraph}>
-            Players become members of a team called the “Vanguardians” who
-            investigate environmental mysteries such as flooding, pollution,
-            wildlife habitat loss and shortages of food, water and energy.
-          </Text>
-        </View>
-
-        {/* HOW THE GAME WORKS */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>How the Game Works</Text>
-
-          <View style={styles.card}>
-            <Image
-              source={require("../assets/earthquest-gamekit.png")}
-              style={styles.image}
-              resizeMode="contain"
-            />
-          </View>
-
-          <Text style={styles.paragraph}>
-            EarthQuest combines tabletop gameplay with digital tools. Players
-            gather around watershed maps using rulebooks, dice, miniature
-            figures and Vanguardian folders to investigate environmental
-            challenges and record discoveries.
-          </Text>
-
-          <View style={styles.sideLayout}>
-            <Image
-              source={require("../assets/earthquest-dice.png")}
-              style={styles.sideImage}
-              resizeMode="contain"
-            />
-
-            <Text style={styles.sideText}>
-              Dice and interactive storytelling help determine mission outcomes
-              and guide the unfolding environmental investigations players face
-              in the game.
+            <Text style={styles.paragraph}>
+              Players enter a realistic near-future world shaped by climate
+              change, environmental pollution and resource challenges. Through
+              teamwork and investigation they help communities transition toward
+              sustainable living.
             </Text>
           </View>
 
-          <View style={styles.card}>
-            <Image
-              source={require("../assets/handbooks.png")}
-              style={styles.image}
-              resizeMode="contain"
-            />
+          {/* GAME WORLD */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>The EarthQuest World</Text>
+
+            <Text style={styles.paragraph}>
+              EarthQuest scenarios take place in watershed regions across the
+              United States in a near-future world impacted by climate change,
+              environmental degradation and resource conflicts.
+            </Text>
+
+            <View style={styles.vanguardianRow}>
+              <Image
+                source={require("../assets/Vanguardian-10.png")}
+                style={styles.vanguardianImage}
+                resizeMode="contain"
+              />
+              <Image
+                source={require("../assets/Vanguardian-12.png")}
+                style={styles.vanguardianImage}
+                resizeMode="contain"
+              />
+            </View>
+
+            <Text style={styles.paragraph}>
+              Players become members of a team called the “Vanguardians” who
+              investigate environmental mysteries such as flooding, pollution,
+              wildlife habitat loss and shortages of food, water and energy.
+            </Text>
           </View>
-        </View>
 
-        {/* VANGUARDIANS */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>The Vanguardians</Text>
+          {/* HOW THE GAME WORKS */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>How the Game Works</Text>
 
-          <Text style={styles.paragraph}>
-            Vanguardians are highly trained agents equipped with advanced
-            technology, scientific knowledge and leadership skills. They promote
-            environmental sustainability, peace, health and social justice.
-          </Text>
+            <View style={styles.card}>
+              <Image
+                source={require("../assets/earthquest-gamekit.png")}
+                style={styles.image}
+                resizeMode="contain"
+              />
+            </View>
 
-          <View style={styles.card}>
-            <Image
-              source={require("../assets/SUBadge.png")}
-              style={styles.badge}
-              resizeMode="contain"
-            />
+            <Text style={styles.paragraph}>
+              EarthQuest combines tabletop gameplay with digital tools. Players
+              gather around watershed maps using rulebooks, dice, miniature
+              figures and Vanguardian folders to investigate environmental
+              challenges and record discoveries.
+            </Text>
+
+            <View style={styles.sideLayout}>
+              <Image
+                source={require("../assets/earthquest-dice.png")}
+                style={styles.sideImage}
+                resizeMode="contain"
+              />
+
+              <Text style={styles.sideText}>
+                Dice and interactive storytelling help determine mission outcomes
+                and guide the unfolding environmental investigations players face
+                in the game.
+              </Text>
+            </View>
+
+            <View style={styles.card}>
+              <Image
+                source={require("../assets/handbooks.png")}
+                style={styles.image}
+                resizeMode="contain"
+              />
+            </View>
           </View>
 
-          <Text style={styles.paragraph}>
-            Players earn sustainability scores and badges by completing missions
-            and adopting real-world sustainability behaviors.
-          </Text>
-        </View>
+          {/* VANGUARDIANS */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>The Vanguardians</Text>
 
-        {/* FEATURES */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Why EarthQuest is Unique</Text>
+            <Text style={styles.paragraph}>
+              Vanguardians are highly trained agents equipped with advanced
+              technology, scientific knowledge and leadership skills. They promote
+              environmental sustainability, peace, health and social justice.
+            </Text>
 
-          <Text style={styles.bullet}>
-            • Combines tabletop gameplay with mobile technology
-          </Text>
-          <Text style={styles.bullet}>
-            • Encourages teamwork and creativity
-          </Text>
-          <Text style={styles.bullet}>
-            • Focuses on real environmental challenges
-          </Text>
-          <Text style={styles.bullet}>
-            • Rewards real-life sustainability actions
-          </Text>
-          <Text style={styles.bullet}>
-            • Builds leadership and civic engagement
-          </Text>
+            <View style={styles.card}>
+              <Image
+                source={require("../assets/SUBadge.png")}
+                style={styles.badge}
+                resizeMode="contain"
+              />
+            </View>
 
-          <Text style={styles.paragraph}>
-            EarthQuest empowers youth to become leaders in building resilient
-            and sustainable communities while developing critical thinking,
-            leadership and environmental stewardship skills.
-          </Text>
-        </View>
+            <Text style={styles.paragraph}>
+              Players earn sustainability scores and badges by completing missions
+              and adopting real-world sustainability behaviors.
+            </Text>
+          </View>
 
-        <View style={{ height: 60 }} />
-      </ScrollView>
-    </SafeAreaView>
+          {/* FEATURES */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Why EarthQuest is Unique</Text>
+
+            <Text style={styles.bullet}>
+              • Combines tabletop gameplay with mobile technology
+            </Text>
+            <Text style={styles.bullet}>
+              • Encourages teamwork and creativity
+            </Text>
+            <Text style={styles.bullet}>
+              • Focuses on real environmental challenges
+            </Text>
+            <Text style={styles.bullet}>
+              • Rewards real-life sustainability actions
+            </Text>
+            <Text style={styles.bullet}>
+              • Builds leadership and civic engagement
+            </Text>
+
+            <Text style={styles.paragraph}>
+              EarthQuest empowers youth to become leaders in building resilient
+              and sustainable communities while developing critical thinking,
+              leadership and environmental stewardship skills.
+            </Text>
+          </View>
+
+          <View style={{ height: 60 }} />
+        </ScrollView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: "#0E1A14",
   },
 
   container: {
@@ -261,7 +263,7 @@ const styles = StyleSheet.create({
 
   backText: {
     fontSize: 28,
-    color: "#E8F5E9",
+    color: "#2E1E10",
     fontWeight: "bold",
   },
 
@@ -275,7 +277,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 40,
     fontWeight: "800",
-    color: "#E8F5E9",
+    color: "#2E1E10",
     textAlign: "center",
     marginBottom: 12,
   },
@@ -283,7 +285,7 @@ const styles = StyleSheet.create({
   quote: {
     fontSize: 16,
     lineHeight: 24,
-    color: "#CFE8D8",
+    color: "#2E1E10",
     textAlign: "center",
     fontStyle: "italic",
     marginBottom: 10,
@@ -291,7 +293,7 @@ const styles = StyleSheet.create({
 
   quoteAuthor: {
     fontSize: 14,
-    color: "#8DBFA1",
+    color: "#4A3420",
     textAlign: "center",
     marginBottom: 20,
   },
@@ -309,7 +311,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#8DBFA1",
+    color: "#6B4423",
     marginBottom: 12,
   },
 
@@ -317,19 +319,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 26,
     letterSpacing: 0.3,
-    color: "#DCEFE3",
+    color: "#2E1E10",
     marginBottom: 16,
   },
 
   bullet: {
     fontSize: 16,
     lineHeight: 24,
-    color: "#DCEFE3",
+    color: "#2E1E10",
     marginBottom: 8,
   },
 
   card: {
-    backgroundColor: "#14241C",
+    backgroundColor: "#3F2A18",
     padding: 16,
     borderRadius: 16,
     marginVertical: 14,
@@ -372,6 +374,6 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
     fontSize: 16,
     lineHeight: 24,
-    color: "#DCEFE3",
+    color: "#2E1E10",
   },
 });

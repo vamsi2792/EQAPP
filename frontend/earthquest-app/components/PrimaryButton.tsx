@@ -15,7 +15,7 @@ export default function PrimaryButton({ label, onPress }: Props) {
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: "#5E7C5E",
+    backgroundColor: "#7A5C3E",
     paddingVertical: 14,
     borderRadius: 10,
     marginTop: 20,

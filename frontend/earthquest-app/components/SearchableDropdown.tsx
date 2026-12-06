@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: "#D5E3DB",
+    borderColor: "#DCC8A5",
     borderRadius: 14,
     padding: 14,
     backgroundColor: "#FFF",
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   dropdown: {
     backgroundColor: "#FFF",
     borderWidth: 1,
-    borderColor: "#D5E3DB",
+    borderColor: "#DCC8A5",
     borderRadius: 14,
     maxHeight: 160,
     marginTop: 6,

@@ -38,6 +38,7 @@ import {
 } from "../utils/clubApi";
 import { displayName, openConversation } from "../utils/chatApi";
 import { fetchProfile } from "../utils/profileApi";
+import ScreenBackground from "../components/ScreenBackground";
 
 type Tab = "members" | "requests" | "banned";
 type Mode = "main" | "create" | "edit";
@@ -51,7 +52,7 @@ type Confirm = {
 };
 
 const ROLE_LABEL = { gm: "Game Master", moderator: "Moderator", member: "Member" } as const;
-const ROLE_COLOR = { gm: "#74B08A", moderator: "#FFD700", member: "#8DBFA1" } as const;
+const ROLE_COLOR = { gm: "#D9A85C", moderator: "#FFD700", member: "#E0C597" } as const;
 
 export default function ClubScreen({ navigation }: any) {
   const { logout } = useContext(AuthContext);
@@ -215,7 +216,7 @@ export default function ClubScreen({ navigation }: any) {
         value={form.clubName}
         onChangeText={(t) => setForm({ ...form, clubName: t })}
         placeholder="e.g. Emerald Wardens"
-        placeholderTextColor="#8DBFA1"
+        placeholderTextColor="#E0C597"
         maxLength={60}
       />
 
@@ -225,7 +226,7 @@ export default function ClubScreen({ navigation }: any) {
         value={form.bio}
         onChangeText={(t) => setForm({ ...form, bio: t })}
         placeholder="What is your club about?"
-        placeholderTextColor="#8DBFA1"
+        placeholderTextColor="#E0C597"
         multiline
         maxLength={300}
       />
@@ -236,7 +237,7 @@ export default function ClubScreen({ navigation }: any) {
         value={form.discord}
         onChangeText={(t) => setForm({ ...form, discord: t })}
         placeholder="https://discord.gg/..."
-        placeholderTextColor="#8DBFA1"
+        placeholderTextColor="#E0C597"
         autoCapitalize="none"
         autoCorrect={false}
         maxLength={200}
@@ -246,7 +247,7 @@ export default function ClubScreen({ navigation }: any) {
 
       <TouchableOpacity style={styles.primary} onPress={submitForm} disabled={busy}>
         {busy ? (
-          <ActivityIndicator color="#EAF4EE" />
+          <ActivityIndicator color="#FBF1DC" />
         ) : (
           <Text style={styles.primaryText}>{mode === "create" ? "Create club" : "Save changes"}</Text>
         )}
@@ -267,7 +268,7 @@ export default function ClubScreen({ navigation }: any) {
           value={searchText}
           onChangeText={setSearchText}
           placeholder="Club name"
-          placeholderTextColor="#8DBFA1"
+          placeholderTextColor="#E0C597"
           autoCorrect={false}
           maxLength={60}
           onSubmitEditing={doSearch}
@@ -307,7 +308,7 @@ export default function ClubScreen({ navigation }: any) {
           value={joinCode}
           onChangeText={setJoinCode}
           placeholder="Club code"
-          placeholderTextColor="#8DBFA1"
+          placeholderTextColor="#E0C597"
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={12}
@@ -319,7 +320,7 @@ export default function ClubScreen({ navigation }: any) {
           }}
           disabled={!joinCode.trim() || busy}
         >
-          {busy ? <ActivityIndicator color="#EAF4EE" /> : <Text style={styles.primaryText}>Send request</Text>}
+          {busy ? <ActivityIndicator color="#FBF1DC" /> : <Text style={styles.primaryText}>Send request</Text>}
         </TouchableOpacity>
       </View>
 
@@ -357,7 +358,7 @@ export default function ClubScreen({ navigation }: any) {
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Request sent</Text>
-        <Text style={styles.muted}>
+        <Text style={[styles.muted, styles.cardMuted]}>
           Waiting for the Game Master of <Text style={styles.bold}>{club.name}</Text> to approve you.
         </Text>
       </View>
@@ -465,21 +466,21 @@ export default function ClubScreen({ navigation }: any) {
           {!!club.bio && <Text style={styles.bio}>{club.bio}</Text>}
 
           {!!club.discord && (
-            <TouchableOpacity style={styles.secondary} onPress={() => openDiscord(club.discord!)}>
-              <Text style={styles.secondaryText}>💬 Join our Discord</Text>
+            <TouchableOpacity style={[styles.secondary, styles.cardSecondary]} onPress={() => openDiscord(club.discord!)}>
+              <Text style={[styles.secondaryText, styles.cardSecondaryText]}>💬 Join our Discord</Text>
             </TouchableOpacity>
           )}
 
           {myRole === "gm" && (
             <TouchableOpacity
-              style={styles.secondary}
+              style={[styles.secondary, styles.cardSecondary]}
               onPress={() => {
                 setForm({ clubName: club.name, bio: club.bio ?? "", discord: club.discord ?? "" });
                 setError("");
                 setMode("edit");
               }}
             >
-              <Text style={styles.secondaryText}>✏️ Edit club info</Text>
+              <Text style={[styles.secondaryText, styles.cardSecondaryText]}>✏️ Edit club info</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -516,7 +517,7 @@ export default function ClubScreen({ navigation }: any) {
                     {p.name}
                     {p.id === myId ? " (you)" : ""}
                   </Text>
-                  {!!p.username && <Text style={styles.muted}>@{p.username}</Text>}
+                  {!!p.username && <Text style={[styles.muted, styles.cardMuted]}>@{p.username}</Text>}
                 </View>
                 {!!p.role && (
                   <Text style={[styles.roleChip, { color: ROLE_COLOR[p.role] }]}>{ROLE_LABEL[p.role]}</Text>
@@ -536,7 +537,7 @@ export default function ClubScreen({ navigation }: any) {
                   <Avatar name={p.name} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.personName}>{p.name}</Text>
-                    {!!p.username && <Text style={styles.muted}>@{p.username}</Text>}
+                    {!!p.username && <Text style={[styles.muted, styles.cardMuted]}>@{p.username}</Text>}
                   </View>
                 </View>
                 <View style={styles.actions}>
@@ -557,7 +558,7 @@ export default function ClubScreen({ navigation }: any) {
                   <Avatar name={p.name} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.personName}>{p.name}</Text>
-                    {!!p.username && <Text style={styles.muted}>@{p.username}</Text>}
+                    {!!p.username && <Text style={[styles.muted, styles.cardMuted]}>@{p.username}</Text>}
                   </View>
                 </View>
                 <View style={styles.actions}>
@@ -611,7 +612,7 @@ export default function ClubScreen({ navigation }: any) {
   if (loading) {
     body = (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#74B08A" />
+        <ActivityIndicator size="large" color="#D9A85C" />
       </View>
     );
   } else if (mode !== "main") {
@@ -625,22 +626,24 @@ export default function ClubScreen({ navigation }: any) {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {header}
-      {body}
+    <ScreenBackground>
+      <SafeAreaView style={styles.container}>
+        {header}
+        {body}
 
-      <ConfirmSheet
-        visible={!!confirm}
-        title={confirm?.title ?? ""}
-        message={confirm?.message ?? ""}
-        confirmLabel={confirm?.label ?? "Confirm"}
-        danger={confirm?.danger}
-        busy={busy}
-        error={confirmError}
-        onConfirm={runConfirmed}
-        onCancel={() => setConfirm(null)}
-      />
-    </SafeAreaView>
+        <ConfirmSheet
+          visible={!!confirm}
+          title={confirm?.title ?? ""}
+          message={confirm?.message ?? ""}
+          confirmLabel={confirm?.label ?? "Confirm"}
+          danger={confirm?.danger}
+          busy={busy}
+          error={confirmError}
+          onConfirm={runConfirmed}
+          onCancel={() => setConfirm(null)}
+        />
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
@@ -675,7 +678,7 @@ function ActionButton({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0E1A14" },
+  container: { flex: 1, },
 
   header: {
     flexDirection: "row",
@@ -684,27 +687,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E5F3A",
+    borderBottomColor: "#6B4423",
   },
-  title: { color: "#E8F5E9", fontSize: 20, fontWeight: "800" },
-  headerAction: { color: "#74B08A", fontSize: 16, fontWeight: "600", width: 50 },
+  title: { color: "#2E1E10", fontSize: 20, fontWeight: "800" },
+  headerAction: { color: "#6B4423", fontSize: 16, fontWeight: "600", width: 50 },
 
   content: { padding: 16, paddingBottom: 40 },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
 
-  sectionTitle: { color: "#E8F5E9", fontSize: 18, fontWeight: "800", marginBottom: 6 },
-  muted: { color: "#8DBFA1", fontSize: 14, lineHeight: 20 },
-  bold: { color: "#EAF4EE", fontWeight: "700" },
-  empty: { color: "#8DBFA1", textAlign: "center", padding: 24 },
-  error: { color: "#FF8A80", textAlign: "center", marginVertical: 10 },
+  sectionTitle: { color: "#2E1E10", fontSize: 18, fontWeight: "800", marginBottom: 6 },
+  muted: { color: "#4A3420", fontSize: 14, lineHeight: 20 },
+  bold: { color: "#FBF1DC", fontWeight: "700" },
+  empty: { color: "#4A3420", textAlign: "center", padding: 24 },
+  error: { color: "#9B1C1C", textAlign: "center", marginVertical: 10 },
 
-  label: { color: "#BFE0CB", fontSize: 13, fontWeight: "700", marginBottom: 6, marginTop: 6 },
+  label: { color: "#2E1E10", fontSize: 13, fontWeight: "700", marginBottom: 6, marginTop: 6 },
   input: {
-    backgroundColor: "#13271C",
-    color: "#EAF4EE",
+    backgroundColor: "#3F2A18",
+    color: "#FBF1DC",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#1E5F3A",
+    borderColor: "#6B4423",
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
@@ -714,7 +717,7 @@ const styles = StyleSheet.create({
 
   joinRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 },
   joinButton: {
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 13,
@@ -723,22 +726,22 @@ const styles = StyleSheet.create({
   },
 
   primary: {
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: "center",
     marginTop: 14,
   },
-  primaryText: { color: "#EAF4EE", fontWeight: "700", fontSize: 15 },
+  primaryText: { color: "#FBF1DC", fontWeight: "700", fontSize: 15 },
   secondary: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#74B08A",
+    borderColor: "#6B4423",
     paddingVertical: 12,
     alignItems: "center",
     marginTop: 12,
   },
-  secondaryText: { color: "#74B08A", fontWeight: "700" },
+  secondaryText: { color: "#6B4423", fontWeight: "700" },
   dangerButton: {
     backgroundColor: "#8E2B2B",
     borderRadius: 12,
@@ -747,19 +750,22 @@ const styles = StyleSheet.create({
   },
   disabled: { opacity: 0.5 },
 
+  cardMuted: { color: "#E0C597" },
+  cardSecondary: { borderColor: "#D9A85C" },
+  cardSecondaryText: { color: "#D9A85C" },
   card: {
-    backgroundColor: "#13271C",
+    backgroundColor: "#3F2A18",
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: "#1E5F3A",
+    borderColor: "#6B4423",
     padding: 16,
   },
-  cardTitle: { color: "#E8F5E9", fontSize: 18, fontWeight: "800", marginBottom: 6 },
+  cardTitle: { color: "#FBF1DC", fontSize: 18, fontWeight: "800", marginBottom: 6 },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  clubName: { color: "#E8F5E9", fontSize: 22, fontWeight: "800", flex: 1, marginRight: 8 },
+  clubName: { color: "#FBF1DC", fontSize: 22, fontWeight: "800", flex: 1, marginRight: 8 },
   roleChip: { fontSize: 12, fontWeight: "800", marginTop: 4 },
-  code: { color: "#8DBFA1", fontWeight: "700", marginTop: 6 },
-  bio: { color: "#EAF4EE", fontSize: 15, lineHeight: 21, marginTop: 10 },
+  code: { color: "#E0C597", fontWeight: "700", marginTop: 6 },
+  bio: { color: "#FBF1DC", fontSize: 15, lineHeight: 21, marginTop: 10 },
 
   tabs: { flexDirection: "row", gap: 8, marginTop: 18, marginBottom: 12 },
   tab: {
@@ -767,40 +773,40 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#16301F",
+    borderColor: "rgba(107,68,35,0.35)",
     alignItems: "center",
   },
-  tabOn: { backgroundColor: "#1E5F3A", borderColor: "#74B08A" },
-  tabText: { color: "#8DBFA1", fontWeight: "600", fontSize: 13 },
-  tabTextOn: { color: "#EAF4EE" },
+  tabOn: { backgroundColor: "#6B4423", borderColor: "#D9A85C" },
+  tabText: { color: "#4A3420", fontWeight: "600", fontSize: 13 },
+  tabTextOn: { color: "#FBF1DC" },
 
   personCard: {
-    backgroundColor: "#13271C",
+    backgroundColor: "#3F2A18",
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#16301F",
+    borderColor: "#543A21",
     marginBottom: 8,
   },
   personRow: { flexDirection: "row", alignItems: "center", padding: 12 },
-  personName: { color: "#EAF4EE", fontSize: 16, fontWeight: "700" },
+  personName: { color: "#FBF1DC", fontSize: 16, fontWeight: "700" },
   avatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
   },
-  avatarText: { color: "#EAF4EE", fontSize: 17, fontWeight: "700" },
+  avatarText: { color: "#FBF1DC", fontSize: 17, fontWeight: "700" },
 
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
   actionButton: {
-    backgroundColor: "#1E5F3A",
+    backgroundColor: "#6B4423",
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
   actionDanger: { backgroundColor: "#8E2B2B" },
-  actionText: { color: "#EAF4EE", fontWeight: "700", fontSize: 13 },
+  actionText: { color: "#FBF1DC", fontWeight: "700", fontSize: 13 },
 });
