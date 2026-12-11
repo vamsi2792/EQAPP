@@ -25,6 +25,12 @@ mongoose.set("sanitizeFilter", true);
 
 const app = express();
 
+// Behind a proxy or tunnel (ngrok, a load balancer) every request arrives from the proxy's
+// address, so the rate limits would treat all users as one. TRUST_PROXY is how many proxies sit
+// in front of the server (1 for ngrok). Leave it unset when clients connect directly: trusting
+// the header there would let anyone fake their address and dodge the limits.
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
+
 // CSP is off because the bundled ArcGIS map page relies on inline/third-party scripts.
 app.use(helmet({ contentSecurityPolicy: false }));
 
