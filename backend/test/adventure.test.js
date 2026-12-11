@@ -3,6 +3,7 @@
 process.env.AUTH_RATE_LIMIT_MAX = "1000";
 process.env.TEST_PURCHASES = "true";
 process.env.CODE_RATE_LIMIT_MAX = "1000";
+process.env.GLOBAL_RATE_LIMIT_MAX = "100000";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -542,4 +543,137 @@ test("map: switched-on scenarios are kept when the game is paused and resumed", 
 
   const view = await json(await api.get(`/api/adventures/${eq1._id}/map`, bearer(member.token)));
   assert.deepEqual(view.pins.map((p) => p.data.code), ["C5"]);
+});
+
+/* ===================== NOTIFICATIONS, PROFILES AND UNREAD CHAT ===================== */
+
+const notesOf = async (me) => json(await api.get("/api/notifications", bearer(me.token)));
+
+test("a join request tells the GM; approving or declining tells the player", async () => {
+  const gm = await registerUser("gmnote@example.com");
+  await checkout(gm, { kind: "membership" });
+  await buyAdventure(gm, "eq1");
+  const club = await json(await api.post("/api/club/create", { clubName: "Notes club" }, bearer(gm.token)));
+
+  const a = await registerUser("anote@example.com");
+  const b = await registerUser("bnote@example.com");
+  for (const u of [a, b]) {
+    await checkout(u, { kind: "membership" });
+    assert.equal((await api.post("/api/club/join", { clubCode: club.clubCode }, bearer(u.token))).status, 200);
+  }
+
+  const forGm = await notesOf(gm);
+  assert.equal(forGm.unreadNotifications, 2);
+  assert.equal(forGm.items[0].type, "club_request");
+  assert.match(forGm.items[0].title, /wants to join Notes club/);
+  assert.match(forGm.items[0].body, /profile/);
+
+  await api.post("/api/club/approve", { memberId: a.id }, bearer(gm.token));
+  await api.post("/api/club/decline", { memberId: b.id }, bearer(gm.token));
+  assert.equal((await notesOf(a)).items[0].type, "club_approved");
+  assert.equal((await notesOf(b)).items[0].type, "club_declined");
+
+  // Reading: someone else's notifications cannot be marked, only mine.
+  const mine = await notesOf(gm);
+  const other = await notesOf(a);
+  let res = await api.post("/api/notifications/read", { ids: [other.items[0].id] }, bearer(gm.token));
+  assert.equal((await json(res)).unreadNotifications, 2, "not touched");
+  res = await api.post("/api/notifications/read", { ids: [mine.items[0].id] }, bearer(gm.token));
+  assert.equal((await json(res)).unreadNotifications, 1);
+  res = await api.post("/api/notifications/read", { all: true }, bearer(gm.token));
+  assert.equal((await json(res)).unreadNotifications, 0);
+  assert.equal((await api.post("/api/notifications/read", {}, bearer(gm.token))).status, 400);
+  assert.equal((await api.get("/api/notifications")).status, 401);
+});
+
+test("the GM can open the profile of someone in their club, nobody else can", async () => {
+  const gm = await registerUser("gmprof@example.com");
+  await checkout(gm, { kind: "membership" });
+  await buyAdventure(gm, "eq1");
+  const club = await json(await api.post("/api/club/create", { clubName: "Profile club" }, bearer(gm.token)));
+
+  const applicant = await registerUser("applicant@example.com");
+  await checkout(applicant, { kind: "membership" });
+  await api.post("/api/club/join", { clubCode: club.clubCode }, bearer(applicant.token));
+  await User.updateOne(
+    { _id: applicant.id },
+    { "profile.aboutMe": "I plant trees", "profile.location": "Albany", "stats.quests": 4, xp: 120 }
+  );
+
+  const outsider = await registerUser("viewoutsider@example.com");
+
+  const open = (viewer, id) => api.get(`/api/club/people/${id}`, bearer(viewer.token));
+
+  const res = await open(gm, applicant.id);
+  assert.equal(res.status, 200);
+  const view = await json(res);
+  assert.equal(view.clubRole, "pending");
+  assert.equal(view.about.aboutMe, "I plant trees");
+  assert.equal(view.about.location, "Albany");
+  assert.equal(view.stats.quests, 4);
+  assert.equal(view.stats.xp, 120);
+  const text = JSON.stringify(view);
+  assert.ok(!text.includes("applicant@example.com") && !/password/i.test(text), "no email or password");
+
+  assert.equal((await open(applicant, gm.id)).status, 403, "applicants are not staff");
+  assert.equal((await open(outsider, applicant.id)).status, 403);
+  assert.equal((await open(gm, outsider.id)).status, 404, "not in this club");
+  assert.equal((await open(gm, "nope")).status, 400);
+});
+
+test("switching a scenario on or off, and ending the session, notifies the players", async () => {
+  const { gm, member } = await makeClubWithMember("note3");
+  const [mine] = await mineOf(gm);
+  const started = (await json(await session(gm, mine.id, "start")))[0];
+  await enter(member, started.adventureCode);
+  const toggle = (visible) =>
+    api.put(`/api/adventures/mine/${mine.id}/scenarios/E1`, { visible }, bearer(gm.token));
+  const before = (await notesOf(member)).items.length;
+
+  await toggle(true);
+  await toggle(true); // no change: no second notification
+  let items = (await notesOf(member)).items;
+  assert.equal(items.length, before + 1);
+  assert.equal(items[0].type, "scenario_on");
+  assert.equal(items[0].title, "Scenario E1 is now enabled");
+  assert.equal(items[0].data.code, "E1");
+
+  await toggle(false);
+  items = (await notesOf(member)).items;
+  assert.equal(items[0].type, "scenario_off");
+
+  await session(gm, mine.id, "end");
+  assert.equal((await notesOf(member)).items[0].type, "session_ended");
+  // The GM is not notified about their own actions.
+  assert.ok(!(await notesOf(gm)).items.some((n) => n.type.startsWith("scenario")));
+});
+
+test("chat keeps unread counts and shows when the other person has read", async () => {
+  const { gm, member } = await makeClubWithMember("unread");
+  const conv = await json(await api.post("/api/chat/conversations", { userId: gm.id }, bearer(member.token)));
+  const say = (me, text) =>
+    api.post(`/api/chat/conversations/${conv.id}/messages`, { text }, bearer(me.token));
+
+  await say(member, "hello");
+  await say(member, "are you there?");
+
+  let inbox = await json(await api.get("/api/chat/conversations", bearer(gm.token)));
+  assert.equal(inbox[0].unread, 2);
+  assert.equal((await notesOf(gm)).unreadMessages, 2);
+  assert.equal((await json(await api.get("/api/chat/conversations", bearer(member.token))))[0].unread, 0);
+  assert.equal((await json(await api.get("/api/chat/conversations", bearer(member.token))))[0].otherReadAt, null);
+
+  // The GM opens it: nothing unread, and the member can see it was read.
+  assert.equal((await api.post(`/api/chat/conversations/${conv.id}/read`, {}, bearer(gm.token))).status, 200);
+  inbox = await json(await api.get("/api/chat/conversations", bearer(gm.token)));
+  assert.equal(inbox[0].unread, 0);
+  assert.equal((await notesOf(gm)).unreadMessages, 0);
+  const seen = (await json(await api.get("/api/chat/conversations", bearer(member.token))))[0].otherReadAt;
+  assert.ok(seen, "the member can see when it was read");
+
+  // A new message is unread again; a stranger cannot mark someone else's chat.
+  await say(member, "one more");
+  assert.equal((await json(await api.get("/api/chat/conversations", bearer(gm.token))))[0].unread, 1);
+  const stranger = await registerUser("strangerunread@example.com");
+  assert.equal((await api.post(`/api/chat/conversations/${conv.id}/read`, {}, bearer(stranger.token))).status, 404);
 });

@@ -24,14 +24,20 @@ const announceMessage = async (senderId, { message, conversation }) => {
 
     for (const participant of conversation.participants) {
       const id = String(participant);
+      const unread = await chat.unreadIn(conversation, id);
       io.to(room(id)).emit("message:new", { message });
       io.to(room(id)).emit("conversation:updated", {
-        conversation: chat.serializeConversation(conversation, id, usersById),
+        conversation: chat.serializeConversation(conversation, id, usersById, unread),
       });
     }
   } catch (err) {
     console.error("Chat push failed:", err.message);
   }
+};
+
+/** Pushes an event to every connected device of one player. Does nothing if they are offline. */
+const emitToUser = (userId, event, payload) => {
+  if (io) io.to(room(userId)).emit(event, payload);
 };
 
 const attachSocket = (httpServer) => {
@@ -93,4 +99,4 @@ const attachSocket = (httpServer) => {
   return io;
 };
 
-module.exports = { attachSocket, announceMessage };
+module.exports = { attachSocket, announceMessage, emitToUser };

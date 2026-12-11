@@ -14,6 +14,8 @@ import {
 import { WebView } from "react-native-webview";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getToken } from "../utils/authStorage";
+import { getChatSocket } from "../utils/chatSocket";
+import { useNotifications } from "../components/NotificationCenter";
 import { AuthContext } from "../App";
 import ScenarioModal, { Scenario } from "../components/ScenarioModal";
 
@@ -46,6 +48,7 @@ export default function MapScreen({ route, navigation }: any) {
   const [toggling, setToggling] = useState(false);
   const [scenarioListVisible, setScenarioListVisible] = useState(false);
   const lastSent = useRef("");
+  const { unreadMessages } = useNotifications();
 
   const sendToMap = useCallback((role: string, list: any[]) => {
     const js = `window.setMap(${JSON.stringify({ role, pins: list })}); true;`;
@@ -89,6 +92,20 @@ export default function MapScreen({ route, navigation }: any) {
     const id = setInterval(loadMap, 4000);
     return () => clearInterval(id);
   }, [arcgisToken, loadMap]);
+
+  // When the Game Mentor switches a scenario on or off, players' maps update straight away
+  // instead of waiting for the next check.
+  useEffect(() => {
+    const socket = getChatSocket();
+    if (!socket) return;
+    const onNote = ({ notification }: { notification: { type: string } }) => {
+      if (notification.type.startsWith("scenario") || notification.type === "session_ended") loadMap();
+    };
+    socket.on("notification:new", onNote);
+    return () => {
+      socket.off("notification:new", onNote);
+    };
+  }, [loadMap]);
 
   const setScenarioOn = async (code: string, visible: boolean) => {
     if (!accessId) return;
@@ -348,7 +365,9 @@ export default function MapScreen({ route, navigation }: any) {
                 navigation.navigate("ChatInbox");
               }}
             >
-              <Text style={styles.menuButtonText}>Messages</Text>
+              <Text style={styles.menuButtonText}>
+                Messages{unreadMessages > 0 ? `  (${unreadMessages} new)` : ""}
+              </Text>
             </TouchableOpacity>
 
             {/* 🔮 Future Features */}

@@ -21,6 +21,10 @@ export type ChatConversation = {
   id: string;
   other: ChatUser;
   lastMessage: { text: string; sender: string; at: string } | null;
+  // Messages from the other person that I have not read yet.
+  unread: number;
+  // When the other person last read this conversation (null if never).
+  otherReadAt: string | null;
   updatedAt: string;
 };
 
@@ -65,6 +69,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const fetchContacts = () => request<ChatUser[]>("GET", "/contacts");
 
 export const fetchConversations = () => request<ChatConversation[]>("GET", "/conversations");
+
+export const markConversationRead = (conversationId: string) =>
+  request<{ conversationId: string; readAt: string }>("POST", `/conversations/${conversationId}/read`);
 
 export const openConversation = (userId: string) =>
   request<ChatConversation>("POST", "/conversations", { userId });

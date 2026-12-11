@@ -15,12 +15,14 @@ import { AuthContext } from "../App";
 import { fetchIsAdmin } from "../utils/chatApi";
 import { fetchProfile } from "../utils/profileApi";
 import ScreenBackground from "../components/ScreenBackground";
+import { useNotifications } from "../components/NotificationCenter";
 
 export default function LandingScreen({ navigation }: any) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateAnim = useRef(new Animated.Value(30)).current;
   const { logout } = useContext(AuthContext);
   const [menuVisible, setMenuVisible] = useState(false);
+  const { unreadNotifications, unreadMessages } = useNotifications();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isGm, setIsGm] = useState(false);
 
@@ -64,12 +66,27 @@ export default function LandingScreen({ navigation }: any) {
   return (
     <ScreenBackground>
       <View style={styles.container}>
+        {/* 🔔 Notifications */}
+        <TouchableOpacity
+          style={styles.bell}
+          onPress={() => navigation.navigate("Notifications")}
+          accessibilityLabel="Notifications"
+        >
+          <Text style={styles.hamburgerText}>🔔</Text>
+          {unreadNotifications > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{unreadNotifications > 99 ? "99+" : unreadNotifications}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+
         {/* ☰ Hamburger Icon */}
         <TouchableOpacity
           style={styles.hamburger}
           onPress={() => setMenuVisible(true)}
         >
           <Text style={styles.hamburgerText}>☰</Text>
+          {unreadMessages > 0 && <View style={styles.dotBadge} />}
         </TouchableOpacity>
 
         <Animated.View
@@ -172,7 +189,9 @@ export default function LandingScreen({ navigation }: any) {
                   navigation.navigate("ChatInbox");
                 }}
               >
-                <Text style={styles.modalButtonText}>Messages</Text>
+                <Text style={styles.modalButtonText}>
+                  Messages{unreadMessages > 0 ? `  (${unreadMessages} new)` : ""}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -261,6 +280,41 @@ const styles = StyleSheet.create({
     right: 20,
     zIndex: 10,
     padding: 10,
+  },
+
+  bell: {
+    position: "absolute",
+    top: 50,
+    right: 70,
+    zIndex: 10,
+    padding: 10,
+  },
+
+  badge: {
+    position: "absolute",
+    top: 2,
+    right: 0,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    backgroundColor: "#B3261E",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  badgeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+
+  dotBadge: {
+    position: "absolute",
+    top: 8,
+    right: 6,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#B3261E",
+    borderWidth: 2,
+    borderColor: "#EED9AE",
   },
 
   hamburgerText: {

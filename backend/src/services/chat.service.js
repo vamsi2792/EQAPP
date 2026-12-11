@@ -20,7 +20,7 @@ const serializeMessage = (m) => ({
 });
 
 /** The conversation as one participant sees it (the other person + last message). */
-const serializeConversation = (conv, viewerId, usersById) => {
+const serializeConversation = (conv, viewerId, usersById, unread = 0) => {
   const otherId = conv.participants.map(String).find((id) => id !== String(viewerId));
   const other = usersById.get(otherId);
 
@@ -34,8 +34,38 @@ const serializeConversation = (conv, viewerId, usersById) => {
           at: conv.lastMessage.at,
         }
       : null,
+    unread,
+    // When the other person last read this conversation, so the app can mark messages "Seen".
+    otherReadAt: (conv.lastRead && conv.lastRead.get(otherId)) || null,
     updatedAt: conv.updatedAt,
   };
+};
+
+/** How many messages from the other person `userId` has not read yet. */
+const unreadIn = (conv, userId) => {
+  const since = conv.lastRead && conv.lastRead.get(String(userId));
+  const filter = { conversation: conv._id, sender: mongoose.trusted({ $ne: userId }) };
+  if (since) filter.createdAt = mongoose.trusted({ $gt: since });
+  return Message.countDocuments(filter);
+};
+
+const totalUnread = async (userId) => {
+  const convs = await Conversation.find({
+    participants: userId,
+    "lastMessage.at": mongoose.trusted({ $ne: null }),
+  }).limit(100);
+  const counts = await Promise.all(convs.map((c) => unreadIn(c, userId)));
+  return counts.reduce((a, b) => a + b, 0);
+};
+
+/** `userId` opened the conversation: everything so far counts as read. */
+const markRead = async (userId, conversationId) => {
+  const conv = await loadParticipantConversation(userId, conversationId);
+  const readAt = new Date();
+  conv.lastRead.set(String(userId), readAt);
+  await conv.save();
+  const otherId = conv.participants.map(String).find((id) => id !== String(userId));
+  return { conversationId: String(conv._id), readAt, otherId };
 };
 
 const loadUsersById = async (conversations) => {
@@ -82,7 +112,7 @@ const getOrCreateConversation = async (userId, otherId) => {
   }
 
   const usersById = await loadUsersById([conv]);
-  return serializeConversation(conv, userId, usersById);
+  return serializeConversation(conv, userId, usersById, await unreadIn(conv, userId));
 };
 
 const listConversations = async (userId) => {
@@ -94,7 +124,8 @@ const listConversations = async (userId) => {
     .limit(100);
 
   const usersById = await loadUsersById(convs);
-  return convs.map((c) => serializeConversation(c, userId, usersById));
+  const counts = await Promise.all(convs.map((c) => unreadIn(c, userId)));
+  return convs.map((c, i) => serializeConversation(c, userId, usersById, counts[i]));
 };
 
 const MAX_PAGE = 50;
@@ -154,4 +185,7 @@ module.exports = {
   sendMessage,
   serializeConversation,
   loadUsersById,
+  unreadIn,
+  totalUnread,
+  markRead,
 };

@@ -8,6 +8,7 @@ const { isAdminUser } = require("../utils/admin");
 const { isObjectId } = require("../utils/validate");
 const { httpError, sameId } = require("./club.service");
 const scenarioPins = require("../data/scenarioPins");
+const notifications = require("./notification.service");
 
 /** An Adventure Code stops working after this long even if the Game Mentor forgets to end it. */
 const SESSION_HOURS = 12;
@@ -219,10 +220,18 @@ const startSession = async (userId, id) => {
 /** Ends today's session: the Adventure Code stops working. */
 const endSession = async (userId, id) => {
   const access = await loadOwned(userId, id);
+  const players = access.sessionPlayers;
   access.sessionCode = undefined;
   access.sessionExpiresAt = undefined;
   access.sessionPlayers = [];
   await access.save();
+
+  await notifications.notify(players, {
+    type: "session_ended",
+    title: "Today's session has ended",
+    body: "Your Game Mentor will give you a new Adventure Code when you play again.",
+    data: { adventureId: String(access.adventure) },
+  });
 };
 
 const setActive = async (userId, id, isActive) => {
@@ -284,10 +293,22 @@ const setScenarioVisible = async (userId, id, code, visible) => {
   if (!pinCodes(adventure).includes(code)) throw httpError(404, "Scenario not found");
 
   const set = new Set(access.revealedScenarios);
+  const changed = set.has(code) !== visible;
   if (visible) set.add(code);
   else set.delete(code);
   access.revealedScenarios = [...set];
   await access.save();
+
+  // The group playing right now is told what the Game Mentor just did.
+  if (changed) {
+    const pin = pinsFor(adventure).find((p) => p.data.code === code);
+    await notifications.notify(access.sessionPlayers, {
+      type: visible ? "scenario_on" : "scenario_off",
+      title: visible ? `Scenario ${code} is now enabled` : `Scenario ${code} was switched off`,
+      body: pin ? pin.data.title : "",
+      data: { code, adventureId: String(access.adventure) },
+    });
+  }
 };
 
 module.exports = {

@@ -168,16 +168,25 @@ export default function ChatInboxScreen({ navigation }: any) {
                       {displayName(item.other)}
                     </Text>
                     {!!item.lastMessage && (
-                      <Text style={styles.time}>{formatTime(item.lastMessage.at)}</Text>
+                      <Text style={[styles.time, item.unread > 0 && styles.timeUnread]}>
+                        {formatTime(item.lastMessage.at)}
+                      </Text>
                     )}
                   </View>
-                  <Text style={styles.preview} numberOfLines={1}>
+                  <View style={styles.previewRow}>
+                  <Text style={[styles.preview, item.unread > 0 && styles.previewUnread, { flex: 1 }]} numberOfLines={1}>
                     {item.lastMessage
                       ? `${item.lastMessage.sender === item.other.id ? "" : "You: "}${
                           item.lastMessage.text
                         }`
                       : "No messages yet"}
                   </Text>
+                  {item.unread > 0 && (
+                    <View style={styles.unreadPill}>
+                      <Text style={styles.unreadText}>{item.unread > 99 ? "99+" : item.unread}</Text>
+                    </View>
+                  )}
+                  </View>
                 </View>
               </Pressable>
             )}
@@ -286,6 +295,20 @@ const styles = StyleSheet.create({
   rowTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   name: { color: "#2E1E10", fontSize: 16, fontWeight: "700", flexShrink: 1 },
   time: { color: "#4A3420", fontSize: 12, marginLeft: 8 },
+  previewRow: { flexDirection: "row", alignItems: "center" },
+  previewUnread: { color: "#2E1E10", fontWeight: "800" },
+  timeUnread: { color: "#8A5A1F", fontWeight: "800" },
+  unreadPill: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 6,
+    backgroundColor: "#D9A85C",
+    alignItems: "center",
+    justifyContent: "center",
+    marginLeft: 8,
+  },
+  unreadText: { color: "#2E1E10", fontSize: 12, fontWeight: "800" },
   preview: { color: "#4A3420", fontSize: 14, marginTop: 2 },
 
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" },
