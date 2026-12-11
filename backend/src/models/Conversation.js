@@ -11,6 +11,10 @@ const ConversationSchema = new mongoose.Schema(
 
     pairKey: { type: String, required: true, unique: true },
 
+    // When each participant last opened the conversation (user id -> time). Messages from the
+    // other person after that are unread, and the sender sees their message as "Seen".
+    lastRead: { type: Map, of: Date, default: {} },
+
     lastMessage: {
       text: { type: String, default: "" },
       sender: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },

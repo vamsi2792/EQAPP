@@ -393,6 +393,13 @@ export default function ClubScreen({ navigation }: any) {
         {!isSelf && (
           <ActionButton label="Message" onPress={() => messagePerson(p)} disabled={busy} />
         )}
+        {staff && !isSelf && (
+          <ActionButton
+            label="Profile"
+            onPress={() => navigation.navigate("MemberProfile", { userId: p.id })}
+            disabled={busy}
+          />
+        )}
 
         {myRole === "gm" && !isSelf && p.role === "member" && (
           <ActionButton label="Make moderator" onPress={() => run(() => assignModerator(p.id))} disabled={busy} />
@@ -541,6 +548,11 @@ export default function ClubScreen({ navigation }: any) {
                   </View>
                 </View>
                 <View style={styles.actions}>
+                  <ActionButton
+                    label="View profile"
+                    onPress={() => navigation.navigate("MemberProfile", { userId: p.id })}
+                    disabled={busy}
+                  />
                   <ActionButton label="Approve" onPress={() => run(() => approveMember(p.id))} disabled={busy} />
                   <ActionButton label="Decline" danger onPress={() => run(() => declineMember(p.id))} disabled={busy} />
                 </View>

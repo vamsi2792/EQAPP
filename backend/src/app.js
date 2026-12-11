@@ -11,6 +11,7 @@ const clubRoutes = require("./routes/club.routes");
 const profileRoutes = require("./routes/profile.routes");
 const arcgisRoutes = require("./routes/arcgis.routes");
 const scenarioRoutes = require("./routes/scenario.routes");
+const notificationRoutes = require("./routes/notification.routes");
 const chatRoutes = require("./routes/chat.routes");
 const paymentRoutes = require("./routes/payment.routes");
 const { allowedOrigins } = require("./config/cors");
@@ -36,7 +37,7 @@ app.use(express.json({ limit: "100kb" }));
 
 // Broad ceiling for every route, plus a much tighter one for credential/OTP endpoints.
 const limiterOpts = { standardHeaders: true, legacyHeaders: false };
-app.use(rateLimit({ ...limiterOpts, windowMs: 15 * 60 * 1000, limit: 300 }));
+app.use(rateLimit({ ...limiterOpts, windowMs: 15 * 60 * 1000, limit: Number(process.env.GLOBAL_RATE_LIMIT_MAX) || 300 }));
 // Join/redeem endpoints take short guessable codes, so they get a tight limit as well.
 const codeLimiter = rateLimit({
   ...limiterOpts,
@@ -80,6 +81,7 @@ app.use("/api/club/join", codeLimiter);
 app.use("/api/club", clubRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/scenarios", scenarioRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api/chat", chatLimiter, chatRoutes);
 app.use("/api", arcgisRoutes);
 // app.use("/products", productRoutes);

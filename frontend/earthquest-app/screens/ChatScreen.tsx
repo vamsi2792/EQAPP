@@ -22,13 +22,16 @@ import {
   ReportReason,
   blockUser,
   fetchBlocks,
+  fetchConversations,
   fetchMessages,
+  markConversationRead,
   reportMessage,
   sendMessageRest,
   unblockUser,
 } from "../utils/chatApi";
 import { getChatSocket, sendOverSocket } from "../utils/chatSocket";
 import ScreenBackground from "../components/ScreenBackground";
+import { useNotifications } from "../components/NotificationCenter";
 
 const MAX_LENGTH = 1000;
 
@@ -42,6 +45,9 @@ export default function ChatScreen({ route, navigation }: any) {
     otherName: string;
   };
   const { logout } = useContext(AuthContext);
+  const { refresh, setOpenConversation } = useNotifications();
+  // When the other person last read this chat; my messages up to then show as "Seen".
+  const [otherReadAt, setOtherReadAt] = useState<string | null>(null);
 
   // Newest first (the list is inverted, so index 0 sits at the bottom).
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -100,20 +106,43 @@ export default function ChatScreen({ route, navigation }: any) {
       .catch(() => {});
   }, [otherId]);
 
+  // Opening the chat (and any message that arrives while it is open) counts as reading it.
+  const markRead = useCallback(() => {
+    markConversationRead(conversationId).then(refresh).catch(() => {});
+  }, [conversationId, refresh]);
+
+  useEffect(() => {
+    setOpenConversation(conversationId);
+    markRead();
+    // Whether the other person has already read what I sent.
+    fetchConversations()
+      .then((all) => setOtherReadAt(all.find((c) => c.id === conversationId)?.otherReadAt ?? null))
+      .catch(() => {});
+    return () => setOpenConversation(null);
+  }, [conversationId, markRead, setOpenConversation]);
+
   // Live messages for this conversation.
   useEffect(() => {
     const socket = getChatSocket();
     if (!socket) return;
 
     const onNew = ({ message }: { message: ChatMessage }) => {
-      if (message.conversation === conversationId) addMessage(message);
+      if (message.conversation !== conversationId) return;
+      addMessage(message);
+      if (message.sender === otherId) markRead();
+    };
+
+    const onRead = ({ conversationId: id, readAt }: { conversationId: string; readAt: string }) => {
+      if (id === conversationId) setOtherReadAt(readAt);
     };
 
     socket.on("message:new", onNew);
+    socket.on("conversation:read", onRead);
     return () => {
       socket.off("message:new", onNew);
+      socket.off("conversation:read", onRead);
     };
-  }, [conversationId, addMessage]);
+  }, [conversationId, otherId, addMessage, markRead]);
 
   const loadOlder = async () => {
     if (loadingOlder || !hasMore || messages.length === 0) return;
@@ -267,7 +296,10 @@ export default function ChatScreen({ route, navigation }: any) {
                       style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}
                     >
                       <Text style={styles.bubbleText}>{item.text}</Text>
-                      <Text style={styles.bubbleTime}>{formatTime(item.createdAt)}</Text>
+                      <Text style={styles.bubbleTime}>
+                        {formatTime(item.createdAt)}
+                        {mine && (otherReadAt && item.createdAt <= otherReadAt ? "  ✓✓ Seen" : "  ✓ Sent")}
+                      </Text>
                     </Pressable>
                   </View>
                 );

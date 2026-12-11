@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const User = require("../models/User");
 const Club = require("../models/Club");
+const { isObjectId } = require("../utils/validate");
 
 const httpError = (status, message) => {
   const err = new Error(message);
@@ -165,7 +166,55 @@ const buildMyClubView = async (userId) => {
   };
 };
 
+/** What a club's staff may see of one of its members or applicants. */
+const buildPersonProfile = async (club, userId) => {
+  if (!isObjectId(userId)) throw httpError(400, "Invalid player id");
+
+  const role = roleIn(club, userId);
+  if (!role) throw httpError(404, "That player is not in your club");
+
+  const u = await User.findById(userId);
+  if (!u) throw httpError(404, "Player not found");
+
+  const scores = u.suScore && u.suScore.categoryScores;
+
+  return {
+    id: u._id,
+    name: [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || "Player",
+    username: u.username || null,
+    avatar: u.avatar,
+    clubRole: role, // gm | moderator | member | pending
+    memberSince: u.createdAt,
+    membershipActive: !!u.membershipActive,
+    emailVerified: !!u.emailVerified,
+    about: {
+      aboutMe: (u.profile && u.profile.aboutMe) || "",
+      age: (u.profile && u.profile.age) || "",
+      gender: (u.profile && u.profile.gender) || "",
+      ethnicity: (u.profile && u.profile.ethnicity) || "",
+      language: (u.profile && u.profile.language) || "",
+      location: (u.profile && u.profile.location) || "",
+      discord: (u.profile && u.profile.discord) || "",
+    },
+    stats: {
+      level: u.level,
+      xp: u.xp,
+      score: (u.stats && u.stats.score) || 0,
+      quests: (u.stats && u.stats.quests) || 0,
+      badges: (u.stats && u.stats.badges) || 0,
+      adventuresCompleted: (u.completedAdventures || []).length,
+      achievements: (u.achievements || []).map((a) => a.name).filter(Boolean),
+    },
+    suScore: {
+      total: (u.suScore && u.suScore.totalScore) || 0,
+      completedAt: (u.suScore && u.suScore.completedAt) || null,
+      categories: scores ? Object.fromEntries(scores) : {},
+    },
+  };
+};
+
 module.exports = {
+  buildPersonProfile,
   httpError,
   sameId,
   includesId,

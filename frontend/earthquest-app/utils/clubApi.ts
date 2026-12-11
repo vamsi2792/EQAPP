@@ -88,6 +88,39 @@ export const leaveClub = () => request<Done>("POST", "/leave");
 
 const member = (path: string) => (memberId: string) => request<Done>("POST", path, { memberId });
 
+export type PersonProfile = {
+  id: string;
+  name: string;
+  username: string | null;
+  avatar?: string;
+  clubRole: ClubRole;
+  memberSince: string;
+  membershipActive: boolean;
+  emailVerified: boolean;
+  about: {
+    aboutMe: string;
+    age: string;
+    gender: string;
+    ethnicity: string;
+    language: string;
+    location: string;
+    discord: string;
+  };
+  stats: {
+    level: number;
+    xp: number;
+    score: number;
+    quests: number;
+    badges: number;
+    adventuresCompleted: number;
+    achievements: string[];
+  };
+  suScore: { total: number; completedAt: string | null; categories: Record<string, number> };
+};
+
+export const getPersonProfile = (userId: string) =>
+  request<PersonProfile>("GET", `/people/${userId}`);
+
 export const approveMember = member("/approve");
 export const declineMember = member("/decline");
 export const kickMember = member("/kick");

@@ -10,6 +10,7 @@ const permissionMiddleware = require("../middleware/permission.middleware");
 const generateCode = require("../utils/generateCode");
 const { isNonEmptyString, isObjectId, isHttpUrl } = require("../utils/validate");
 const clubs = require("../services/club.service");
+const notifications = require("../services/notification.service");
 
 const { httpError, sameId, includesId } = clubs;
 
@@ -233,6 +234,15 @@ router.post(
       user.clubRole = null;
       await user.save();
 
+      // The GM and moderators hear about it straight away.
+      const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username || "A player";
+      await notifications.notify([club.gm, ...club.moderators], {
+        type: "club_request",
+        title: `${name} wants to join ${club.clubName}`,
+        body: "Tap to view their profile and answer.",
+        data: { userId: String(user._id) },
+      });
+
       res.json({ message: "Request sent to join club", clubName: club.clubName });
     } catch (err) {
       fail(res, err, "Join failed");
@@ -271,6 +281,13 @@ router.post("/approve", authMiddleware, requireStaff, async (req, res) => {
       clubRole: "member",
     });
 
+    await notifications.notify([memberId], {
+      type: "club_approved",
+      title: `You're in! ${club.clubName} accepted your request`,
+      body: "You can now see the club's members and your Game Mentor's adventures.",
+      data: { clubCode: club.clubCode },
+    });
+
     res.json({ message: "Member approved" });
   } catch (err) {
     fail(res, err, "Approval failed");
@@ -290,9 +307,27 @@ router.post("/decline", authMiddleware, requireStaff, async (req, res) => {
     await club.save();
     await clubs.clearClubFields([memberId]);
 
+    await notifications.notify([memberId], {
+      type: "club_declined",
+      title: `${club.clubName} did not accept your request`,
+      body: "You can ask to join another club.",
+      data: {},
+    });
+
     res.json({ message: "Request declined" });
   } catch (err) {
     fail(res, err, "Decline failed");
+  }
+});
+
+/* ===================== A PLAYER'S PROFILE (GM / moderators) ===================== */
+// Lets staff look at someone who asked to join, or a member, before deciding. Only people of
+// the staff member's own club can be opened, and never their email or password.
+router.get("/people/:userId", authMiddleware, requireStaff, async (req, res) => {
+  try {
+    res.json(await clubs.buildPersonProfile(req.club, req.params.userId));
+  } catch (err) {
+    fail(res, err, "Failed to load the profile");
   }
 });
 

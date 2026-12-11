@@ -1,4 +1,4 @@
-import { NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useEffect, useState, createContext } from "react";
 import { getToken, setToken, clearToken } from "./utils/authStorage";
@@ -32,9 +32,15 @@ import ChatScreen from "./screens/ChatScreen";
 import ReportsScreen from "./screens/ReportsScreen";
 import MyAdventuresScreen from "./screens/MyAdventuresScreen";
 import CreditsScreen from "./screens/CreditsScreen";
+import NotificationsScreen from "./screens/NotificationsScreen";
+import MemberProfileScreen from "./screens/MemberProfileScreen";
+import { NotificationProvider } from "./components/NotificationCenter";
 import { connectChatSocket, disconnectChatSocket } from "./utils/chatSocket";
 
 const Stack = createNativeStackNavigator();
+
+// Lets the notification banner open screens from outside the navigator.
+const navigationRef = createNavigationContainerRef();
 
 export const AuthContext = createContext<any>(null);
 
@@ -99,7 +105,8 @@ export default function App() {
 
   return (
     <AuthContext.Provider value={{ login, logout }}>
-      <NavigationContainer>
+      <NotificationProvider active={isAuthenticated} navigationRef={navigationRef}>
+      <NavigationContainer ref={navigationRef}>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           
           {/* 🔐 AUTH FLOW */}
@@ -169,6 +176,8 @@ export default function App() {
 
               {/* My adventures: enter a code, or manage the codes you bought */}
               <Stack.Screen name="MyAdventures" component={MyAdventuresScreen} />
+              <Stack.Screen name="Notifications" component={NotificationsScreen} />
+              <Stack.Screen name="MemberProfile" component={MemberProfileScreen} />
 
               {/* 🧙 Game Mentor applications (players apply, admins review) */}
             </>
@@ -183,6 +192,7 @@ export default function App() {
           />
         </Stack.Navigator>
       </NavigationContainer>
+      </NotificationProvider>
     </AuthContext.Provider>
   );
 }

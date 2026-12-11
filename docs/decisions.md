@@ -50,6 +50,16 @@ were removed.
   their device. Which are on is kept across sessions, so a resumed game keeps its place. Pins
   live in `backend/src/data/scenarioPins.js` (only F, C5 and E1 so far); players' maps check
   for changes every 4 seconds. Each pin icon shows the scenario's own code ("A", "A1").
+- **Notifications:** stored per player (`Notification`, kept 60 days) and pushed live over the
+  same socket chat uses, then shown as a banner over any screen, a 🔔 badge on the home
+  screen, and a list. They cover: a request to join a club (to the GM and moderators), its
+  approval or refusal, a scenario switched on or off, and a session ending. Chat messages are
+  not stored there: each conversation keeps its own unread count and when each person last
+  read it, which gives the unread badges and "Seen". These are in-app only; there are no
+  push notifications to a phone that has the app closed (that needs Expo push tokens).
+- **Player profiles for the GM:** `GET /api/club/people/:userId` (GM and moderators, only
+  for people in or applying to their own club) returns about, game stats and SUBadge scores,
+  never the email. Approve or decline sits on that screen.
 - **$0 testing:** `TEST_PURCHASES=true` shows $0 purchase buttons in the app
   (`POST /api/payments/test-purchase`). Ignored when `NODE_ENV=production`.
 - **Clubs:** a member finds a club by name (`GET /api/club/search?q=`) and asks to join

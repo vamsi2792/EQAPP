@@ -7,7 +7,7 @@ const { listContacts } = require("../utils/chatAccess");
 const adminUserMiddleware = require("../middleware/adminUser.middleware");
 const chat = require("../services/chat.service");
 const moderation = require("../services/moderation.service");
-const { announceMessage } = require("../socket");
+const { announceMessage, emitToUser } = require("../socket");
 
 router.use(authMiddleware);
 
@@ -66,6 +66,18 @@ router.get("/conversations/:id/messages", async (req, res) => {
     );
   } catch (err) {
     fail(res, err, "Failed to load messages");
+  }
+});
+
+/* ===================== MARK READ (opened the conversation) ===================== */
+router.post("/conversations/:id/read", async (req, res) => {
+  try {
+    const { conversationId, readAt, otherId } = await chat.markRead(req.user.userId, req.params.id);
+    // The other person's chat shows their messages as "Seen" straight away.
+    emitToUser(otherId, "conversation:read", { conversationId, readAt, readerId: req.user.userId });
+    res.json({ conversationId, readAt });
+  } catch (err) {
+    fail(res, err, "Failed to mark as read");
   }
 });
 
