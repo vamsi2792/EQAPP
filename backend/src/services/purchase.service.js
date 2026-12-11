@@ -2,11 +2,11 @@ const User = require("../models/User");
 const Adventure = require("../models/Adventure");
 const AdventureAccess = require("../models/AdventureAccess");
 const Purchase = require("../models/Purchase");
-const generateCode = require("../utils/generateCode");
+const { adventureCode } = require("../utils/adventureCodes");
 const { isObjectId } = require("../utils/validate");
 
 const codeClash = (err) =>
-  err.code === 11000 && err.keyPattern && (err.keyPattern.accessCode || err.keyPattern.gmCode);
+  err.code === 11000 && err.keyPattern && err.keyPattern.accessCode;
 
 /** The buyer: the website passes our user id as Stripe's client_reference_id. */
 const findBuyer = async (session) => {
@@ -19,11 +19,11 @@ const findBuyer = async (session) => {
 };
 
 /**
- * Gives a buyer their two codes for an adventure: `gmCode` for the Game Mentor only, and
- * `accessCode` for the members of their club. One pair per buyer per adventure, so a
- * repeated call returns the same codes.
+ * Gives a buyer their permanent GM code for an adventure. Adventure Codes (for playing) are
+ * created later, one per session. One group per buyer per adventure, so a repeated call
+ * returns the same one.
  */
-const issueCodes = async (userId, adventure) => {
+const issueGmCode = async (userId, adventure) => {
   const existing = await AdventureAccess.findOne({ adventure: adventure._id, owner: userId });
   if (existing) return existing;
 
@@ -32,8 +32,7 @@ const issueCodes = async (userId, adventure) => {
       return await AdventureAccess.create({
         adventure: adventure._id,
         owner: userId,
-        accessCode: generateCode(),
-        gmCode: generateCode(8),
+        accessCode: adventureCode(adventure, 8),
         players: [userId],
       });
     } catch (err) {
@@ -56,7 +55,7 @@ const fulfilAdventure = async (user, adventure) => {
     user.accountType = "gm";
     await user.save();
   }
-  await issueCodes(user._id, adventure);
+  await issueGmCode(user._id, adventure);
 };
 
 /** Handles a paid checkout.session.completed event. Safe to run more than once. */
@@ -106,4 +105,4 @@ const handleCheckoutCompleted = async (session) => {
   return { fulfilled: !note, note };
 };
 
-module.exports = { handleCheckoutCompleted, issueCodes };
+module.exports = { handleCheckoutCompleted, issueGmCode };

@@ -30,22 +30,36 @@ were removed.
   Fulfilment is idempotent (one `Purchase` row per session); payments that match no
   account or adventure are saved with `fulfilled: false` for an admin to resolve.
 - **Membership** sets the account to member (a Game Mentor stays one).
-- **Buying an adventure** gives the buyer two codes: a **Game Mentor code** (8 characters,
-  redeemable only by the buyer) and a **member code** (6 characters) to hand to their
-  club. Adventures with `requiresGM` also make the buyer a Game Mentor; others do not.
-  (This is how "a GM condition on certain adventures" was read; change `requiresGM` per
-  adventure in the database.)
-- **Joining an adventure** with the member code works only for approved members of the
-  Game Mentor's club. Wrong, paused and not-yours codes all answer "Invalid code".
-- The Game Mentor can pause or replace the member code (`/api/adventures/mine/...`).
+- **Buying an adventure** gives the buyer a permanent **GM code**. EQ1, EQ2 and EQ3 all
+  have `requiresGM`, so the buyer becomes a Game Mentor.
+- **Two kinds of code**, both starting with the adventure's number (`1-...`, `2-...`):
+  - **GM code** (8 characters, permanent): the Game Mentor shares it with club members. It
+    lets them **view** the adventure and mission brief, not play. It can be paused or replaced.
+  - **Adventure Code** (6 characters, temporary): created when the Game Mentor starts a
+    session and **needed to play**. It stops when the Mentor ends the session, or after 12
+    hours. Resuming issues a new code that players enter again; the group and its members
+    stay. Finished codes are freed and may be issued again to anyone.
+- Both codes work only for the Game Mentor and **approved members of their club**; unknown,
+  expired and paused codes all answer "Invalid code". Leaving the club removes the right to play.
+- **Not built:** saved game progress (which scenarios a group has reached). The play rule is
+  enforced by the app's navigation; the hosted map page itself is not locked per adventure.
+- **Map scenarios are switched on by the Game Mentor.** The Game Mentor sees every pin
+  (faded when off); players see an empty map until a scenario is switched on, one at a
+  time as the group arrives (the switch is on the pin's window and in the flag button's
+  list). The server sends a player only the switched-on pins, so hidden scenarios never reach
+  their device. Which are on is kept across sessions, so a resumed game keeps its place. Pins
+  live in `backend/src/data/scenarioPins.js` (only F, C5 and E1 so far); players' maps check
+  for changes every 4 seconds. Each pin icon shows the scenario's own code ("A", "A1").
+- **$0 testing:** `TEST_PURCHASES=true` shows $0 purchase buttons in the app
+  (`POST /api/payments/test-purchase`). Ignored when `NODE_ENV=production`.
 - **Clubs:** a member finds a club by name (`GET /api/club/search?q=`) and asks to join
   (`POST /api/club/join` with `clubId`); the GM approves or declines. A club code still works.
 - Chat contacts are still club mates plus adventure co-players, so they are club mates in
   practice.
 - Removed: the free `/codes` and `/purchase` routes, adventure groups, and the Game Mentor
   application, review and revoke flow with its code of conduct.
-- App: Landing menu > "My adventures" (enter a code; Game Mentors see and share their
-  codes, replace the member code, pause joining). Club screen has search by name. The
+- App: Landing menu > "My adventures" (enter either code; Game Mentors start and end
+  sessions and share codes). Club screen has search by name. The
   storefront opens the website (`EXPO_PUBLIC_STORE_URL`, default `https://earthquest.com`).
 - **Starting a checkout:** `POST /api/payments/checkout` (signed in) with
   `{ kind: "membership" }` or `{ kind: "adventure", adventureSlug }` creates the Stripe
@@ -132,7 +146,7 @@ were removed.
 1. Website: call `POST /api/payments/checkout` and redirect to the returned `url`; register
    the webhook in Stripe; create the Prices and set `STRIPE_MEMBERSHIP_PRICE_ID` and each
    adventure's `stripePriceId`.
-2. Set `requiresGM` on the adventures that should make the buyer a Game Mentor.
+2. Run `npm run seed:adventures` once so existing databases pick up `requiresGM`.
 3. Optional: unread badges, push notifications, club images, a blocked-players list.
 
 ## Continuing later

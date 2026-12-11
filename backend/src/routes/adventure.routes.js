@@ -37,7 +37,7 @@ router.get("/map", async (req, res) => {
 /* ===================== ADVENTURE LIST (what the app shows) ===================== */
 router.get("/", authMiddleware, async (req, res) => {
   try {
-    res.json(await adventures.listCatalogue());
+    res.json(await adventures.listCatalogue(req.user.userId));
   } catch (err) {
     fail(res, err, "Failed to fetch adventures");
   }
@@ -54,11 +54,20 @@ router.post("/enter-code", authMiddleware, async (req, res) => {
       return res.status(400).json({ message: "Code is required" });
     }
 
-    const { group, adventure } = await adventures.redeemCode(req.user.userId, code);
+    const { group, adventure, grants } = await adventures.redeemCode(req.user.userId, code);
 
-    res.json({ message: "Access granted", adventure, group });
+    res.json({ message: "Access granted", adventure, group, grants });
   } catch (err) {
     fail(res, err, "Failed to join adventure");
+  }
+});
+
+/* ===================== MAP PINS (what this user may see) ===================== */
+router.get("/:id/map", authMiddleware, async (req, res) => {
+  try {
+    res.json(await adventures.mapFor(req.user.userId, req.params.id));
+  } catch (err) {
+    fail(res, err, "Failed to load the map");
   }
 });
 
@@ -73,10 +82,39 @@ router.get("/mine", authMiddleware, async (req, res) => {
 
 router.post("/mine/:id/new-code", authMiddleware, async (req, res) => {
   try {
-    await adventures.rotateMemberCode(req.user.userId, req.params.id);
+    await adventures.rotateGmCode(req.user.userId, req.params.id);
     res.json(await adventures.listMine(req.user.userId));
   } catch (err) {
     fail(res, err, "Failed to create a new code");
+  }
+});
+
+// "start" also resumes a game: it always issues a new Adventure Code.
+router.post("/mine/:id/session/start", authMiddleware, async (req, res) => {
+  try {
+    await adventures.startSession(req.user.userId, req.params.id);
+    res.json(await adventures.listMine(req.user.userId));
+  } catch (err) {
+    fail(res, err, "Failed to start the session");
+  }
+});
+
+router.post("/mine/:id/session/end", authMiddleware, async (req, res) => {
+  try {
+    await adventures.endSession(req.user.userId, req.params.id);
+    res.json(await adventures.listMine(req.user.userId));
+  } catch (err) {
+    fail(res, err, "Failed to end the session");
+  }
+});
+
+// The Game Mentor switches a map scenario on or off for the players.
+router.put("/mine/:id/scenarios/:code", authMiddleware, async (req, res) => {
+  try {
+    await adventures.setScenarioVisible(req.user.userId, req.params.id, req.params.code, req.body.visible);
+    res.json(await adventures.mapFor(req.user.userId, String((await AdventureAccess.findById(req.params.id)).adventure)));
+  } catch (err) {
+    fail(res, err, "Failed to update the scenario");
   }
 });
 
@@ -100,7 +138,7 @@ router.get("/my-adventures", authMiddleware, async (req, res) => {
     }).populate("adventure");
 
     const mine = accesses.map((a) => ({
-      ...(String(a.owner) === String(userId) && { accessCode: a.accessCode, gmCode: a.gmCode }),
+      ...(String(a.owner) === String(userId) && { accessCode: a.accessCode }),
       adventure: a.adventure,
     }));
 

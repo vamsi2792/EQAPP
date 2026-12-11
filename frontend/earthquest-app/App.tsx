@@ -31,6 +31,7 @@ import ChatInboxScreen from "./screens/ChatInboxScreen";
 import ChatScreen from "./screens/ChatScreen";
 import ReportsScreen from "./screens/ReportsScreen";
 import MyAdventuresScreen from "./screens/MyAdventuresScreen";
+import CreditsScreen from "./screens/CreditsScreen";
 import { connectChatSocket, disconnectChatSocket } from "./utils/chatSocket";
 
 const Stack = createNativeStackNavigator();
@@ -175,6 +176,7 @@ export default function App() {
 
           {/* 🌍 GLOBAL SCREENS (accessible anytime) */}
           <Stack.Screen name="AboutEarthQuest" component={AboutEarthQuest} />
+          <Stack.Screen name="Credits" component={CreditsScreen} />
           <Stack.Screen
             name="HowToPlayEarthQuest"
             component={HowToPlayEarthQuest}

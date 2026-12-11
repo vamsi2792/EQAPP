@@ -1,9 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, SafeAreaView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import TestPurchasePanel, { useTestPurchases } from "../components/TestPurchasePanel";
 import ScreenBackground from "../components/ScreenBackground";
 
 const BecomeAMemberScreen = ({ navigation }: any) => {
+  const testing = useTestPurchases();
 
   const features = [
     { label: "Access to EQ using adventure code", reg: true, mem: true },
@@ -57,7 +59,9 @@ const BecomeAMemberScreen = ({ navigation }: any) => {
             </View>
           ))}
 
-          {/* 🚀 Subscription Card */}
+          <TestPurchasePanel />
+
+        {/* 🚀 Subscription Card */}
           <View style={styles.upgradeSection}>
             <Text style={styles.upgradeTitle}>Upgrade on Our Website</Text>
           
@@ -71,7 +75,7 @@ const BecomeAMemberScreen = ({ navigation }: any) => {
                  </View>
                  <View>
                     <Text style={styles.membershipLabel}>Membership</Text>
-                    <Text style={styles.priceText}>$10 <Text style={styles.perYear}>Annually</Text></Text>
+                    <Text style={styles.priceText}>{testing ? "$0" : "$10"} <Text style={styles.perYear}>Annually</Text></Text>
                  </View>
               </View>
               <Ionicons name="open-outline" size={24} color="#D9A85C" />

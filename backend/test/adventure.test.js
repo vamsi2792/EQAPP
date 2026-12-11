@@ -1,6 +1,8 @@
 // Adventure purchases (Stripe webhook), the two codes, and redeeming them, against an
 // in-memory MongoDB.
 process.env.AUTH_RATE_LIMIT_MAX = "1000";
+process.env.TEST_PURCHASES = "true";
+process.env.CODE_RATE_LIMIT_MAX = "1000";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -56,6 +58,11 @@ const accessOf = (user, adventure) =>
   AdventureAccess.findOne({ owner: user.id, adventure: adventure._id });
 
 const enter = (me, code) => api.post("/api/adventures/enter-code", { code }, bearer(me.token));
+const session = (me, id, action) =>
+  api.post(`/api/adventures/mine/${id}/session/${action}`, {}, bearer(me.token));
+const mineOf = async (me) => json(await api.get("/api/adventures/mine", bearer(me.token)));
+const levelOf = async (me) =>
+  (await json(await api.get("/api/adventures", bearer(me.token)))).find((a) => a.slug === "eq1").access;
 
 // A Game Mentor (bought eq1) with a club, plus an approved member of it.
 const makeClubWithMember = async (tag) => {
@@ -215,7 +222,7 @@ test("a payment can be matched by email when no user id was sent", async () => {
 
 /* ===================== BUYING ADVENTURES ===================== */
 
-test("buying a Game Mentor adventure makes the buyer a Game Mentor with two codes", async () => {
+test("buying a Game Mentor adventure makes the buyer a Game Mentor with a numbered GM code", async () => {
   const buyer = await registerUser("buyer1@example.com");
   await checkout(buyer, { kind: "membership" });
   assert.equal((await buyAdventure(buyer, "eq1")).status, 200);
@@ -225,15 +232,14 @@ test("buying a Game Mentor adventure makes the buyer a Game Mentor with two code
   assert.equal(await AdventureAccess.countDocuments({ owner: buyer.id, adventure: eq1._id }), 1);
 
   const access = await accessOf(buyer, eq1);
-  assert.match(access.accessCode, /^[A-Z2-9]{6}$/);
-  assert.match(access.gmCode, /^[A-Z2-9]{8}$/);
-  assert.notEqual(access.accessCode, access.gmCode);
+  assert.match(access.accessCode, /^1-[A-Z2-9]{8}$/);
+  assert.equal(access.sessionCode, undefined); // no Adventure Code until a session starts
 
-  const res = await api.get("/api/adventures/mine", bearer(buyer.token));
-  const [mine] = await json(res);
+  const [mine] = await mineOf(buyer);
   assert.equal(mine.role, "owner");
-  assert.equal(mine.memberCode, access.accessCode);
-  assert.equal(mine.gmCode, access.gmCode);
+  assert.equal(mine.gmCode, access.accessCode);
+  assert.equal(mine.adventureCode, null);
+  assert.equal(mine.canPlay, true);
 });
 
 test("buying an adventure that does not require a Game Mentor leaves the buyer's role alone", async () => {
@@ -253,33 +259,112 @@ test("an unknown adventure is recorded but nothing is granted", async () => {
 
 /* ===================== REDEEMING ===================== */
 
-test("only approved members of the Game Mentor's club can use the member code", async () => {
+test("the GM code lets approved club members view, but not play", async () => {
   const { gm, member } = await makeClubWithMember("redeem");
   const access = await accessOf(gm, eq1);
 
   // An outsider is refused, with or without a membership.
   const outsider = await registerUser("outsider@example.com");
   await checkout(outsider, { kind: "membership" });
-  let res = await enter(outsider, access.accessCode);
-  assert.equal(res.status, 403);
-  res = await api.get(`/api/adventures/${eq1._id}`, bearer(outsider.token));
-  assert.equal(res.status, 403);
+  assert.equal((await enter(outsider, access.accessCode)).status, 403);
+  assert.equal((await api.get(`/api/adventures/${eq1._id}`, bearer(outsider.token))).status, 403);
+  assert.equal(await levelOf(outsider), "none");
 
   // A club member gets in, case-insensitively, and entering twice adds nothing.
-  res = await enter(member, access.accessCode.toLowerCase());
+  let res = await enter(member, access.accessCode.toLowerCase());
   assert.equal(res.status, 200);
-  res = await enter(member, access.accessCode);
-  assert.equal(res.status, 200);
+  assert.equal((await json(res)).grants, "view");
+  assert.equal((await enter(member, access.accessCode)).status, 200);
   assert.equal((await AdventureAccess.findById(access._id)).players.length, 2);
 
-  res = await api.get(`/api/adventures/${eq1._id}`, bearer(member.token));
-  assert.equal(res.status, 200);
+  assert.equal((await api.get(`/api/adventures/${eq1._id}`, bearer(member.token))).status, 200);
+  assert.equal(await levelOf(member), "view");
 
   // Players never see the codes.
-  const [mine] = await json(await api.get("/api/adventures/mine", bearer(member.token)));
+  const [mine] = await mineOf(member);
   assert.equal(mine.role, "player");
-  assert.equal(mine.memberCode, undefined);
+  assert.equal(mine.canPlay, false);
   assert.equal(mine.gmCode, undefined);
+  assert.equal(mine.adventureCode, undefined);
+});
+
+test("an Adventure Code lets members play until the Game Mentor ends the session", async () => {
+  const { gm, member } = await makeClubWithMember("session");
+  const { _id } = await accessOf(gm, eq1);
+
+  assert.equal((await session(gm, _id, "start")).status, 200);
+  const first = (await accessOf(gm, eq1)).sessionCode;
+  assert.match(first, /^1-[A-Z2-9]{6}$/);
+
+  const res = await enter(member, first.toLowerCase());
+  assert.equal(res.status, 200);
+  assert.equal((await json(res)).grants, "play");
+  assert.equal(await levelOf(member), "play");
+
+  assert.equal((await session(gm, _id, "end")).status, 200);
+  assert.equal(await levelOf(member), "view");
+  assert.equal((await enter(member, first)).status, 404);
+
+  // Resuming: a different code, the same group, and the new code has to be entered.
+  assert.equal((await session(gm, _id, "start")).status, 200);
+  const resumed = await accessOf(gm, eq1);
+  assert.notEqual(resumed.sessionCode, first);
+  assert.equal(resumed.sessionNumber, 2);
+  assert.equal(resumed.players.length, 2);
+  assert.equal(await levelOf(member), "view");
+  assert.equal((await enter(member, resumed.sessionCode)).status, 200);
+  assert.equal(await levelOf(member), "play");
+
+  // Only the owner may start or end sessions.
+  assert.equal((await session(member, _id, "start")).status, 404);
+  assert.equal((await session(member, _id, "end")).status, 404);
+});
+
+test("an expired Adventure Code stops working and is released", async () => {
+  const { gm, member } = await makeClubWithMember("expiry");
+  const other = await makeClubWithMember("expiryother");
+  const { _id } = await accessOf(gm, eq1);
+  await session(gm, _id, "start");
+  const code = (await accessOf(gm, eq1)).sessionCode;
+  await enter(member, code);
+
+  await AdventureAccess.updateOne({ _id }, { sessionExpiresAt: new Date(Date.now() - 1000) });
+  assert.equal(await levelOf(member), "view");
+  assert.equal((await enter(member, code)).status, 404);
+  assert.equal((await mineOf(gm))[0].adventureCode, null);
+
+  // Another club starting a session frees the expired code for reuse.
+  await session(other.gm, (await accessOf(other.gm, eq1))._id, "start");
+  assert.equal((await AdventureAccess.findById(_id)).sessionCode, undefined);
+});
+
+test("several groups with no session running do not collide", async () => {
+  const a = await registerUser("nosession1@example.com");
+  const b = await registerUser("nosession2@example.com");
+  await buyAdventure(a, "eq1");
+  await buyAdventure(b, "eq1");
+  for (const user of [a, b]) {
+    const { _id } = await accessOf(user, eq1);
+    await session(user, _id, "start");
+    await session(user, _id, "end");
+  }
+  assert.equal((await accessOf(a, eq1)).sessionCode, undefined);
+  assert.equal((await accessOf(b, eq1)).sessionCode, undefined);
+});
+
+test("a member who leaves the club can no longer play", async () => {
+  const { gm, member } = await makeClubWithMember("leaver");
+  const { _id } = await accessOf(gm, eq1);
+  await session(gm, _id, "start");
+  await enter(member, (await accessOf(gm, eq1)).sessionCode);
+  await User.updateOne({ _id: member.id }, { clubApproved: false });
+  assert.equal(await levelOf(member), "view");
+});
+
+test("codes carry the adventure's number", async () => {
+  const buyer = await registerUser("numbered@example.com");
+  await buyAdventure(buyer, "eq3");
+  assert.match((await accessOf(buyer, eq3)).accessCode, /^3-/);
 });
 
 test("a member who has only asked to join the club is refused", async () => {
@@ -292,14 +377,6 @@ test("a member who has only asked to join the club is refused", async () => {
   );
   const access = await accessOf(gm, eq1);
   assert.equal((await enter(pending, access.accessCode)).status, 403);
-});
-
-test("the Game Mentor code works only for the Game Mentor who bought the adventure", async () => {
-  const { gm, member } = await makeClubWithMember("gmcode");
-  const access = await accessOf(gm, eq1);
-
-  assert.equal((await enter(member, access.gmCode)).status, 404);
-  assert.equal((await enter(gm, access.gmCode)).status, 200);
 });
 
 test("operator injection and unknown codes are rejected", async () => {
@@ -318,13 +395,12 @@ test("a locked adventure's code cannot be redeemed", async () => {
     accessCode: "LOCKED",
     players: [gm.id],
   });
-  const res = await enter(gm, "LOCKED");
-  assert.equal(res.status, 400);
+  assert.equal((await enter(gm, "LOCKED")).status, 400);
 });
 
 /* ===================== OWNER CONTROLS ===================== */
 
-test("a new member code replaces the old one but keeps the players", async () => {
+test("a new GM code replaces the old one but keeps the players", async () => {
   const { gm, member } = await makeClubWithMember("rotate");
   const before = await accessOf(gm, eq1);
   await enter(member, before.accessCode);
@@ -334,7 +410,7 @@ test("a new member code replaces the old one but keeps the players", async () =>
 
   const after = await accessOf(gm, eq1);
   assert.notEqual(after.accessCode, before.accessCode);
-  assert.equal(after.gmCode, before.gmCode);
+  assert.match(after.accessCode, /^1-/);
   assert.equal(after.players.length, 2);
 
   // Only the owner may do it.
@@ -346,7 +422,7 @@ test("a new member code replaces the old one but keeps the players", async () =>
   assert.equal(denied.status, 404);
 });
 
-test("pausing stops new joins and resuming allows them again", async () => {
+test("pausing stops new views and resuming allows them again", async () => {
   const { gm, member } = await makeClubWithMember("pause");
   const access = await accessOf(gm, eq1);
   const active = (isActive) =>
@@ -357,6 +433,28 @@ test("pausing stops new joins and resuming allows them again", async () => {
   assert.equal((await active(true)).status, 200);
   assert.equal((await enter(member, access.accessCode)).status, 200);
   assert.equal((await active("yes")).status, 400);
+});
+
+/* ===================== $0 TEST PURCHASES ===================== */
+
+test("a test purchase grants membership and adventures for $0 only while switched on", async () => {
+  const user = await registerUser("zerobuyer@example.com");
+  const buy = (body) => api.post("/api/payments/test-purchase", body, bearer(user.token));
+
+  assert.equal((await json(await api.get("/api/payments/config"))).testPurchases, true);
+  assert.equal((await buy({ kind: "membership" })).status, 200);
+  assert.equal((await buy({ kind: "adventure", adventureSlug: "eq1" })).status, 200);
+  assert.equal((await buy({ kind: "adventure", adventureSlug: "eq2" })).status, 404); // coming soon
+  assert.equal((await User.findById(user.id)).accountType, "gm");
+  assert.equal((await Purchase.findOne({ user: user.id, kind: "adventure" })).amount, 0);
+
+  process.env.NODE_ENV = "production";
+  assert.equal((await buy({ kind: "membership" })).status, 404);
+  delete process.env.NODE_ENV;
+  process.env.TEST_PURCHASES = "";
+  assert.equal((await buy({ kind: "membership" })).status, 404);
+  assert.equal((await json(await api.get("/api/payments/config"))).testPurchases, false);
+  process.env.TEST_PURCHASES = "true";
 });
 
 /* ===================== CLUB SEARCH ===================== */
@@ -380,10 +478,68 @@ test("members can find a club by name and ask to join it, without seeing its cod
   assert.equal(res.status, 200);
   assert.equal(String(found[0].id), String(club._id));
 
-  // The Game Mentor approves, and the member can then use the adventure's member code.
+  // The Game Mentor approves.
   assert.equal(
     (await api.post("/api/club/approve", { memberId: seeker.id }, bearer(gm.token))).status,
     200
   );
+  // The member can then view the adventure with the GM code.
   assert.equal((await enter(seeker, (await accessOf(gm, eq1)).accessCode)).status, 200);
+});
+
+test("map: the Game Mentor sees every scenario, players only the ones switched on", async () => {
+  const { gm, member } = await makeClubWithMember("map1");
+  const [mine] = await mineOf(gm);
+  const map = (me) => api.get(`/api/adventures/${eq1._id}/map`, bearer(me.token));
+  const toggle = (code, visible) =>
+    api.put(`/api/adventures/mine/${mine.id}/scenarios/${code}`, { visible }, bearer(gm.token));
+
+  // A member who only has the GM code (view) cannot open the playing map.
+  assert.equal((await enter(member, mine.gmCode)).status, 200);
+  assert.equal((await map(member)).status, 403);
+
+  const started = (await json(await session(gm, mine.id, "start")))[0];
+  assert.equal((await enter(member, started.adventureCode)).status, 200);
+
+  const gmView = await json(await map(gm));
+  assert.equal(gmView.role, "gm");
+  assert.ok(gmView.pins.length >= 3);
+  assert.ok(gmView.pins.every((p) => p.revealed === false));
+
+  // Nothing is on: the player gets no pins at all.
+  const none = await json(await map(member));
+  assert.equal(none.role, "player");
+  assert.deepEqual(none.pins, []);
+
+  // The player cannot switch anything on.
+  assert.equal(
+    (await api.put(`/api/adventures/mine/${mine.id}/scenarios/E1`, { visible: true }, bearer(member.token))).status,
+    404
+  );
+
+  assert.equal((await toggle("E1", true)).status, 200);
+  const one = await json(await map(member));
+  assert.deepEqual(one.pins.map((p) => p.data.code), ["E1"]);
+  assert.ok(!JSON.stringify(one).includes("EQ1-F-1"), "hidden scenarios are not sent");
+
+  // Off again, and an unknown code is refused.
+  assert.equal((await toggle("E1", false)).status, 200);
+  assert.deepEqual((await json(await map(member))).pins, []);
+  assert.equal((await toggle("ZZ", true)).status, 404);
+  assert.equal((await toggle("E1", "yes")).status, 400);
+});
+
+test("map: switched-on scenarios are kept when the game is paused and resumed", async () => {
+  const { gm, member } = await makeClubWithMember("map2");
+  const [mine] = await mineOf(gm);
+  const first = (await json(await session(gm, mine.id, "start")))[0];
+  await enter(member, first.adventureCode);
+  await api.put(`/api/adventures/mine/${mine.id}/scenarios/C5`, { visible: true }, bearer(gm.token));
+
+  await session(gm, mine.id, "end");
+  const second = (await json(await session(gm, mine.id, "start")))[0];
+  assert.equal((await enter(member, second.adventureCode)).status, 200);
+
+  const view = await json(await api.get(`/api/adventures/${eq1._id}/map`, bearer(member.token)));
+  assert.deepEqual(view.pins.map((p) => p.data.code), ["C5"]);
 });

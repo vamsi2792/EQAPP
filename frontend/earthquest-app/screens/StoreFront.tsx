@@ -9,6 +9,7 @@ import {
   Alert,
   Linking,
 } from "react-native";
+import TestPurchasePanel, { useTestPurchases } from "../components/TestPurchasePanel";
 import ScreenBackground from "../components/ScreenBackground";
 
 const STORE_URL = process.env.EXPO_PUBLIC_STORE_URL || "https://earthquest.com";
@@ -53,6 +54,7 @@ const MEMBERSHIP_FEATURES = [
 ];
 
 export default function StorefrontScreen({ navigation }: any) {
+  const testing = useTestPurchases();
   // MOCK STATE: Change this to 'member' or 'gm' to test access
   const [currentUserRole, setCurrentUserRole] = useState<"registered" | "member" | "gm">("registered");
 
@@ -113,6 +115,8 @@ export default function StorefrontScreen({ navigation }: any) {
         </View>
       ))}
 
+      <TestPurchasePanel />
+
       {/* Upgrade Call to Action */}
       <View style={styles.upgradeSection}>
         <Text style={styles.upgradeTitle}>Upgrade on Our Website</Text>
@@ -126,7 +130,7 @@ export default function StorefrontScreen({ navigation }: any) {
              </View>
              <View>
                 <Text style={styles.membershipLabel}>Membership</Text>
-                <Text style={styles.priceText}>$10 <Text style={styles.perYear}>Annually</Text></Text>
+                <Text style={styles.priceText}>{testing ? "$0" : "$10"} <Text style={styles.perYear}>Annually</Text></Text>
              </View>
           </View>
           <Text style={{color: '#D9A85C', fontSize: 18, fontWeight: 'bold'}}>↗</Text>
@@ -156,7 +160,7 @@ export default function StorefrontScreen({ navigation }: any) {
           columnWrapperStyle={styles.rowWrapper}
           renderItem={renderProductCard}
           showsVerticalScrollIndicator={false}
-          ListFooterComponent={renderMembershipFooter} // 👈 Appends the membership table directly to the bottom
+          ListFooterComponent={renderMembershipFooter()} // 👈 Appends the membership table directly to the bottom
         />
       </SafeAreaView>
     </ScreenBackground>

@@ -11,6 +11,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -42,8 +43,12 @@ type ScenarioContent = {
   images: ServerImage[];
 };
 
+// Shown to the Game Mentor: switches this scenario on or off for the players.
+export type GmControl = { revealed: boolean; busy: boolean; onToggle: () => void };
+
 type Props = {
   scenario: Scenario | null;
+  gmControl?: GmControl;
   apiBase: string;
   isAdmin: boolean;
   onClose: () => void;
@@ -56,6 +61,7 @@ const NGROK_HEADERS = { "ngrok-skip-browser-warning": "true" };
 
 export default function ScenarioModal({
   scenario,
+  gmControl,
   apiBase,
   isAdmin,
   onClose,
@@ -263,6 +269,26 @@ export default function ScenarioModal({
               <Text style={styles.subtitle}>{scenario.locationName}</Text>
             )}
 
+            {gmControl && (
+              <View style={[styles.gmRow, gmControl.revealed && styles.gmRowOn]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.gmTitle}>Show to players</Text>
+                  <Text style={styles.gmHint}>
+                    {gmControl.revealed
+                      ? `Scenario ${scenario.code} is on the players' map.`
+                      : `Players cannot see Scenario ${scenario.code} yet.`}
+                  </Text>
+                </View>
+                <Switch
+                  value={gmControl.revealed}
+                  onValueChange={gmControl.onToggle}
+                  disabled={gmControl.busy}
+                  trackColor={{ false: "#6B4423", true: "#D9A85C" }}
+                  thumbColor="#FBF1DC"
+                />
+              </View>
+            )}
+
             {/* ===== Carousel ===== */}
             {isAdmin && (
               <View style={styles.toolbar}>
@@ -426,6 +452,18 @@ export default function ScenarioModal({
 const CARD_PADDING = 16;
 
 const styles = StyleSheet.create({
+  gmRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#6B4423",
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 12,
+  },
+  gmRowOn: { borderColor: "#D9A85C", backgroundColor: "rgba(217,168,92,0.12)" },
+  gmTitle: { color: "#FBF1DC", fontWeight: "800", fontSize: 15 },
+  gmHint: { color: "#E0C597", fontSize: 12, marginTop: 2 },
   root: {
     flex: 1,
     justifyContent: "center",
