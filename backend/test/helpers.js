@@ -19,6 +19,12 @@ const start = () =>
             body: JSON.stringify(body ?? {}),
           }),
         get: (path, headers = {}) => fetch(base + path, { headers }),
+        put: (path, body, headers = {}) =>
+          fetch(base + path, {
+            method: "PUT",
+            headers: { "content-type": "application/json", ...headers },
+            body: JSON.stringify(body ?? {}),
+          }),
       });
     });
   });

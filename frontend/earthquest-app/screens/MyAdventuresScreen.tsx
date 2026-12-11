@@ -16,16 +16,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import {
   AdventureApiError,
   MyAdventure,
+  endSession,
   enterCode,
   fetchMine,
-  newMemberCode,
+  newGmCode,
+  startSession,
   setAdventureActive,
 } from "../utils/adventureApi";
 import ScreenBackground from "../components/ScreenBackground";
 
 const STORE_URL = process.env.EXPO_PUBLIC_STORE_URL || "https://earthquest.com";
 
-export default function MyAdventuresScreen() {
+export default function MyAdventuresScreen({ navigation }: any) {
   const [list, setList] = useState<MyAdventure[] | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -71,6 +73,12 @@ export default function MyAdventuresScreen() {
   const share = (label: string, value: string) =>
     Share.share({ message: `${label}: ${value}` }).catch(() => undefined);
 
+  const action = (label: string, onPress: () => void) => (
+    <TouchableOpacity style={[styles.secondary, busy && styles.disabled]} disabled={busy} onPress={onPress}>
+      <Text style={styles.secondaryText}>{label}</Text>
+    </TouchableOpacity>
+  );
+
   return (
     <ScreenBackground>
       <SafeAreaView style={styles.container}>
@@ -79,15 +87,15 @@ export default function MyAdventuresScreen() {
 
           <Text style={styles.section}>Enter a code</Text>
           <Text style={styles.muted}>
-            Your Game Mentor gives you a code for their adventure. You need to be an approved member
-            of their club.
+            A GM code lets you view an adventure. The Adventure Code your Game Mentor gives out for a
+            session lets you play it. You need to be an approved member of their club.
           </Text>
           <View style={styles.row}>
             <TextInput
               style={styles.input}
               value={code}
               onChangeText={setCode}
-              placeholder="Adventure code"
+              placeholder="GM code or Adventure Code"
               placeholderTextColor="#E0C597"
               autoCapitalize="characters"
               autoCorrect={false}
@@ -97,7 +105,16 @@ export default function MyAdventuresScreen() {
               style={[styles.button, (!code.trim() || busy) && styles.disabled]}
               disabled={!code.trim() || busy}
               onPress={async () => {
-                if (await run(() => enterCode(code.trim()), "You're in!")) setCode("");
+                let grants = "";
+                const ok = await run(async () => {
+                  grants = (await enterCode(code.trim())).grants;
+                });
+                if (ok) {
+                  setCode("");
+                  setNotice(
+                    grants === "play" ? "You're in. You can play this session." : "Added. You can view this adventure."
+                  );
+                }
               }}
             >
               <Text style={styles.buttonText}>Join</Text>
@@ -111,7 +128,7 @@ export default function MyAdventuresScreen() {
 
           {list !== null && list.length === 0 && (
             <Text style={[styles.muted, { marginTop: 24 }]}>
-              You have no adventures yet. Buy one on our website, or ask your Game Mentor for a code.
+              You have no adventures yet. Buy one, or ask your Game Mentor for a code.
             </Text>
           )}
 
@@ -126,39 +143,54 @@ export default function MyAdventuresScreen() {
 
               {item.role === "owner" && (
                 <>
-                  <Text style={styles.codeLabel}>Code for your club members</Text>
-                  <TouchableOpacity onPress={() => share("Adventure code", item.memberCode || "")}>
-                    <Text style={styles.code}>{item.memberCode}</Text>
-                  </TouchableOpacity>
-                  {item.isActive === false && <Text style={styles.paused}>Paused: nobody can join</Text>}
-
-                  {!!item.gmCode && (
+                  <Text style={styles.codeLabel}>Adventure Code (to play this session)</Text>
+                  {item.adventureCode ? (
                     <>
-                      <Text style={styles.codeLabel}>Game Mentor code (keep private)</Text>
-                      <Text style={styles.code}>{item.gmCode}</Text>
-                    </>
-                  )}
-
-                  <View style={styles.row}>
-                    <TouchableOpacity
-                      style={[styles.secondary, busy && styles.disabled]}
-                      disabled={busy}
-                      onPress={() => run(() => newMemberCode(item.id), "New member code created")}
-                    >
-                      <Text style={styles.secondaryText}>New member code</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.secondary, busy && styles.disabled]}
-                      disabled={busy}
-                      onPress={() => run(() => setAdventureActive(item.id, item.isActive === false))}
-                    >
-                      <Text style={styles.secondaryText}>
-                        {item.isActive === false ? "Resume joining" : "Pause joining"}
+                      <TouchableOpacity onPress={() => share("Adventure Code", item.adventureCode || "")}>
+                        <Text style={styles.code}>{item.adventureCode}</Text>
+                      </TouchableOpacity>
+                      <Text style={styles.codeLabel}>
+                        Session {item.sessionNumber} · expires{" "}
+                        {new Date(item.sessionExpiresAt || "").toLocaleString()}
                       </Text>
-                    </TouchableOpacity>
+                    </>
+                  ) : (
+                    <Text style={styles.paused}>No session running</Text>
+                  )}
+                  <View style={styles.row}>
+                    {item.adventureCode
+                      ? action("End today's session", () => run(() => endSession(item.id), "Session ended"))
+                      : action(item.sessionNumber ? "Resume with a new code" : "Start session", () =>
+                          run(() => startSession(item.id), "Share the new Adventure Code with your players")
+                        )}
+                  </View>
+
+                  <Text style={styles.codeLabel}>GM code (your club members use it to view)</Text>
+                  <TouchableOpacity onPress={() => share("GM code", item.gmCode || "")}>
+                    <Text style={styles.code}>{item.gmCode}</Text>
+                  </TouchableOpacity>
+                  {item.isActive === false && <Text style={styles.paused}>Paused: nobody new can join</Text>}
+                  <View style={styles.row}>
+                    {action("New GM code", () => run(() => newGmCode(item.id), "New GM code created"))}
+                    {action(item.isActive === false ? "Resume joining" : "Pause joining", () =>
+                      run(() => setAdventureActive(item.id, item.isActive === false))
+                    )}
                   </View>
                 </>
               )}
+
+              {item.role === "player" && !item.canPlay && (
+                <Text style={styles.paused}>
+                  {item.sessionActive
+                    ? "A session is running. Enter its Adventure Code to play."
+                    : "View only until your Game Mentor starts a session."}
+                </Text>
+              )}
+
+              <View style={styles.row}>
+                {item.canPlay && action("Play", () => navigation.navigate("Map", { adventure: item.adventure }))}
+                {action("Mission brief", () => navigation.navigate("MissionBrief", { adventure: item.adventure }))}
+              </View>
             </View>
           ))}
 

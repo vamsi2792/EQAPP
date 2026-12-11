@@ -9,6 +9,8 @@ export type CatalogueAdventure = {
   subtitle: string;
   unlocked: boolean;
   requiresGM: boolean;
+  // What the signed-in user may do with it.
+  access: "play" | "view" | "none";
 };
 
 export type MyAdventure = {
@@ -16,9 +18,13 @@ export type MyAdventure = {
   adventure: { id: string; title: string; subtitle: string };
   role: "owner" | "player";
   playerCount: number;
+  sessionActive: boolean;
+  sessionNumber: number;
+  canPlay: boolean;
   // Only the Game Mentor who bought the adventure receives these.
-  memberCode?: string;
-  gmCode?: string | null;
+  gmCode?: string;
+  adventureCode?: string | null;
+  sessionExpiresAt?: string | null;
   isActive?: boolean;
 };
 
@@ -65,9 +71,11 @@ type Done = { message: string };
 export const fetchAdventures = () => request<CatalogueAdventure[]>("GET", "");
 
 export const enterCode = (code: string) =>
-  request<{ message: string; group: MyAdventure }>("POST", "/enter-code", { code });
+  request<{ message: string; group: MyAdventure; grants: "play" | "view" }>("POST", "/enter-code", { code });
 
 export const fetchMine = () => request<MyAdventure[]>("GET", "/mine");
-export const newMemberCode = (id: string) => request<MyAdventure[]>("POST", `/mine/${id}/new-code`);
+export const newGmCode = (id: string) => request<MyAdventure[]>("POST", `/mine/${id}/new-code`);
+export const startSession = (id: string) => request<MyAdventure[]>("POST", `/mine/${id}/session/start`);
+export const endSession = (id: string) => request<MyAdventure[]>("POST", `/mine/${id}/session/end`);
 export const setAdventureActive = (id: string, isActive: boolean) =>
   request<MyAdventure[]>("POST", `/mine/${id}/active`, { isActive });

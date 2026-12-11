@@ -118,6 +118,9 @@ export default function LandingScreen({ navigation }: any) {
           <Pressable onPress={() => handleExternalLink("https://earthquest.com")}>
             <Text style={styles.websiteText}>Visit Official Website ↗</Text>
           </Pressable>
+          <Pressable onPress={() => navigation.navigate("Credits")}>
+            <Text style={styles.websiteText}>Credits</Text>
+          </Pressable>
         </Animated.View>
 
         {/* 🛡️ Floating Vanguardian Button */}

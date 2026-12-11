@@ -25,6 +25,10 @@
     </style>
 
     <script>
+      // Keeps whatever the app sends before the map is ready; applied once it is.
+      window.setMap = function (payload) {
+        window.__pendingMap = payload;
+      };
       const token = window.ARC_TOKEN;
       if (!token) {
         document.body.innerHTML = "<h2>Unauthorized</h2>";
@@ -68,100 +72,109 @@
         const graphicsLayer = new GraphicsLayer();
         view.map.add(graphicsLayer);
 
-        // 🔥 ALL SCENARIOS
-        const scenarios = [
-          // ===== Scenario F (MULTIPLE LOCATIONS) =====
-          {
-            lat: 42.752242,
-            lon: -73.697130,
-            data: {
-              id: "EQ1-F-1",
-              code: "F",
-              title: "Hudson Aquaculture - Troy Dam",
-              locationName: "Troy Dam",
-              description:
-                "Study aquaculture systems and river flow near Troy Dam.",
-              images: [
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512311/F_Troy_Federal_Dam_1_ytm3rr.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512311/F_Hover_Motorboats_and_Yacht_1_1_q8flaa.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512310/F_Hover_Motorboats_and_Yacht_3_iufez1.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512310/F_Hudson_River_1_bbbryp.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512310/F_Arbor_Hill_River._aquaculture_3_zinfla.jpg",
-              ],
-              isAdventure: true,
-            },
-          },
-          {
-            lat: 42.647310,
-            lon: -73.748964,
-            data: {
-              id: "EQ1-C5",
-              code: "C5",
-              title: "South Albany Radix Resilience Center",
-              locationName: "Resilience Center",
-              description:
-                "South Albany Radix Resilience Center.",
-              images: [
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777511980/C5_Subterranean_Creeks_w_animals_5_gwzwmc.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777511980/C5_Subterranean_Creeks_w_animals_2_muopnu.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777511980/C5_Subterranean_Creeks_w_animals_1_wx4znm.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777511979/C5_Subterranean_Creeks_w_animals_Sheep_luf2zs.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777511979/C5_Subterranean_Creeks_w_animals_Dogs_sur0je.jpg",
-              ],
-              isAdventure: true,
-            },
-          },
+        // The pins are sent by the app (GET /api/adventures/:id/map), already limited to what
+        // this person may see: the Game Mentor gets every scenario, a player only the ones the
+        // Game Mentor has switched on. `scenarios` is rebuilt every time the app sends them.
+        let scenarios = [];
+        let role = "player";
 
-          // ===== Scenario E1 =====
-          {
-            lat: 42.731108,
-            lon: -73.699864,
-            data: {
-              id: "EQ1-E1",
-              code: "E1",
-              title: "Watervliet City Hall",
-              locationName: "Watervliet City Hall",
-              description: "Handle emergency docking near city hall.",
-              images: [
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512499/E1_Building_and_flooded_streets_1_gprw2n.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512499/E1_Building_and_flooded_streets_2_qk7ewv.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512499/E1_Building_and_flooded_streets_3_wcenqe.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512497/E1_Building_and_flooded_streets_4_kor1ad.jpg",
-                "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777512496/E1_Building_and_flooded_streets_5_qcqzwq.jpg",
-              ],
-              isAdventure: true,
-            },
-          },
+        // ---- Pin icon: a badge that shows the scenario's own code ("A", "A1", "E1") ----
+        const FAMILY_COLORS = [
+          "#2F6B5E", "#7A4A2B", "#5B4B8A", "#9A5B1F", "#356A8C",
+          "#7B3F4F", "#4F6B2A", "#8A6A1F", "#4A5A6B", "#6B3F7A",
         ];
+        const iconCache = {};
 
-        const markerSymbol = {
-          type: "point-3d",
-          symbolLayers: [
-            {
-              type: "icon",
-              resource: {
-                href: "https://res.cloudinary.com/dtcadnjtg/image/upload/v1777244825/5b268d65-8a11-4232-9ea2-b53984f84b51_ayyezx.jpg",
+        function pinIcon(code, on) {
+          const key = code + (on ? "+" : "-");
+          if (iconCache[key]) return iconCache[key];
+
+          const size = 128;
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          const g = c.getContext("2d");
+          const cx = 64, cy = 54, r = 44;
+          const family = FAMILY_COLORS[(code.charCodeAt(0) - 65 + 100) % FAMILY_COLORS.length];
+
+          // Teardrop outline: round head, point at the bottom centre.
+          g.beginPath();
+          g.moveTo(cx, 122);
+          g.bezierCurveTo(cx - 14, 96, cx - r, 78, cx - r, cy);
+          g.arc(cx, cy, r, Math.PI, 0, false);
+          g.bezierCurveTo(cx + r, 78, cx + 14, 96, cx, 122);
+          g.closePath();
+
+          g.shadowColor = "rgba(0,0,0,0.45)";
+          g.shadowBlur = 8;
+          g.shadowOffsetY = 3;
+          g.fillStyle = on ? family : "#8E8272";
+          g.globalAlpha = on ? 1 : 0.75;
+          g.fill();
+          g.shadowColor = "transparent";
+          g.globalAlpha = 1;
+
+          g.lineWidth = 6;
+          g.strokeStyle = on ? "#F3C97A" : "#E8DCC2";
+          if (!on) g.setLineDash([10, 7]);
+          g.stroke();
+          g.setLineDash([]);
+
+          // Inner disc for the code.
+          g.beginPath();
+          g.arc(cx, cy, r - 12, 0, Math.PI * 2);
+          g.fillStyle = on ? "#FBF1DC" : "#EFE6D2";
+          g.fill();
+
+          g.fillStyle = on ? "#2E1E10" : "#7A6F5E";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          const px = [0, 46, 38, 30, 25][code.length] || 21;
+          g.font = "800 " + px + "px 'Trebuchet MS', Verdana, Arial, sans-serif";
+          g.fillText(code, cx, cy + 3);
+
+          iconCache[key] = c.toDataURL("image/png");
+          return iconCache[key];
+        }
+
+        function symbolFor(code, on) {
+          return {
+            type: "point-3d",
+            symbolLayers: [
+              {
+                type: "icon",
+                resource: { href: pinIcon(code, on) },
+                size: 46,
+                anchor: "bottom",
               },
-              size: 20,
-            },
-          ],
-        };
+            ],
+            // Lifts the badge above the ground on a thin line, so it stays readable in 3D.
+            verticalOffset: { screenLength: 28, maxWorldLength: 300, minWorldLength: 8 },
+            callout: { type: "line", size: 1.5, color: [243, 201, 122] },
+          };
+        }
 
-        // 🔥 ADD ALL PINS
-        scenarios.forEach((s) => {
-          const graphic = new Graphic({
-            geometry: {
-              type: "point",
-              latitude: s.lat,
-              longitude: s.lon,
-              z: 10,
-            },
-            symbol: markerSymbol,
-            attributes: s.data,
+        function drawPins() {
+          graphicsLayer.removeAll();
+          scenarios.forEach((s) => {
+            // The Game Mentor sees switched-off scenarios too, faded; players never get them.
+            const on = s.revealed !== false;
+            graphicsLayer.add(
+              new Graphic({
+                geometry: { type: "point", latitude: s.lat, longitude: s.lon, z: 10 },
+                symbol: symbolFor(s.data.code, on),
+                attributes: { ...s.data, revealed: on },
+              }),
+            );
           });
+        }
 
-          graphicsLayer.add(graphic);
-        });
+        // The app calls this on load and whenever the Game Mentor changes something.
+        window.setMap = function (payload) {
+          role = payload.role;
+          scenarios = payload.pins || [];
+          drawPins();
+        };
+        if (window.__pendingMap) window.setMap(window.__pendingMap);
 
         // 🔥 CLICK HANDLER
         view.on("click", function (event) {

@@ -14,10 +14,11 @@ const CATALOGUE = [
     title: "EarthQuest Adventure 1",
     subtitle: "Hudson River Climate Adapt",
     unlocked: true,
+    requiresGM: true,
     order: 1,
   },
-  { slug: "eq2", title: "EarthQuest Adventure 2", subtitle: "Coming Soon", unlocked: false, order: 2 },
-  { slug: "eq3", title: "EarthQuest Adventure 3", subtitle: "Coming Soon", unlocked: false, order: 3 },
+  { slug: "eq2", title: "EarthQuest Adventure 2", subtitle: "Coming Soon", unlocked: false, requiresGM: true, order: 2 },
+  { slug: "eq3", title: "EarthQuest Adventure 3", subtitle: "Coming Soon", unlocked: false, requiresGM: true, order: 3 },
 ];
 
 (async () => {

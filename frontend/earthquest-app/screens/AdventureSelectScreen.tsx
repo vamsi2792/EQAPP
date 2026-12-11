@@ -67,18 +67,32 @@ export default function AdventureSelectScreen({ navigation }: any) {
               key={adv.id}
               disabled={!adv.unlocked}
               style={[styles.card, !adv.unlocked && styles.lockedCard]}
-              onPress={() => navigation.navigate("Map", { adventure: adv })}
+              onPress={() => {
+              // Playing needs the session's Adventure Code; the GM code only allows viewing.
+              if (adv.access === "play") navigation.navigate("Map", { adventure: adv });
+              else if (adv.access === "view") navigation.navigate("MissionBrief", { adventure: adv });
+              else navigation.navigate("MyAdventures");
+            }}
             >
               <Text style={styles.cardTitle}>{adv.title}</Text>
               <Text style={styles.cardSubtitle}>{adv.subtitle}</Text>
 
               {!adv.unlocked && <Text style={styles.lock}>🔒 Locked</Text>}
+            {adv.unlocked && (
+              <Text style={styles.cardSubtitle}>
+                {adv.access === "play"
+                  ? "▶ Ready to play"
+                  : adv.access === "view"
+                    ? "👁 View only. Enter today's Adventure Code to play."
+                    : "Enter a code or buy this adventure"}
+              </Text>
+            )}
             </Pressable>
           ))}
 
           <Pressable style={styles.groupsButton} onPress={() => navigation.navigate("MyAdventures")}>
             <Text style={styles.groupsTitle}>My adventures</Text>
-            <Text style={styles.groupsText}>Enter a code from your Game Mentor, or see your codes</Text>
+            <Text style={styles.groupsText}>Enter a GM code or Adventure Code, or run your sessions</Text>
           </Pressable>
         </ScrollView>
       </SafeAreaView>

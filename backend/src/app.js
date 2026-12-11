@@ -41,7 +41,7 @@ app.use(rateLimit({ ...limiterOpts, windowMs: 15 * 60 * 1000, limit: 300 }));
 const codeLimiter = rateLimit({
   ...limiterOpts,
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: Number(process.env.CODE_RATE_LIMIT_MAX) || 30,
   message: { message: "Too many attempts, please try again later" },
 });
 // Chat polls history and sends messages, so it gets more headroom than the code endpoints.
