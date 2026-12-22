@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { AuthContext } from "../../App";
 
 import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
@@ -13,9 +13,12 @@ export default function LoginScreen({ navigation }: any) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handleLogin = async () => {
-    if (!email || !password) {
+    if (loading) return;
+    if (!email.trim() || !password) {
       setError("Please enter email and password");
       return;
     }
@@ -30,7 +33,7 @@ export default function LoginScreen({ navigation }: any) {
           "Content-Type": "application/json",
           "ngrok-skip-browser-warning": "true",
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
       });
 
       const data = await response.json();
@@ -62,19 +65,41 @@ export default function LoginScreen({ navigation }: any) {
           <TextInput
             placeholder="Email"
             style={styles.input}
+            placeholderTextColor="#8A7556"
             autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
             keyboardType="email-address"
             value={email}
             onChangeText={setEmail}
+            returnKeyType="next"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+            blurOnSubmit={false}
           />
 
-          <TextInput
-            placeholder="Password"
-            style={styles.input}
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
+          <View style={styles.passwordRow}>
+            <TextInput
+              ref={passwordRef}
+              placeholder="Password"
+              placeholderTextColor="#8A7556"
+              style={styles.passwordInput}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={password}
+              onChangeText={setPassword}
+              returnKeyType="go"
+              onSubmitEditing={handleLogin}
+            />
+            <Pressable
+              onPress={() => setShowPassword(!showPassword)}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+            >
+              <Text style={styles.showText}>{showPassword ? "Hide" : "Show"}</Text>
+            </Pressable>
+          </View>
 
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
@@ -141,6 +166,23 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     backgroundColor: "#FFFFFF",
   },
+  passwordRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#DCC8A5",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    marginBottom: 14,
+    backgroundColor: "#FFFFFF",
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 12,
+    fontSize: 14,
+    color: "#2E1E10",
+  },
+  showText: { color: "#8A4F1D", fontWeight: "600", fontSize: 13 },
   primaryButton: {
     backgroundColor: "#D9A85C",
     paddingVertical: 14,
