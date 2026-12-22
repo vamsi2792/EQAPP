@@ -317,6 +317,7 @@ export default function MapScreen({ route, navigation }: any) {
             : undefined
         }
         scenario={selectedAdventure}
+        adventureId={adventure?.id}
         apiBase={BACKEND_URL}
         isAdmin={isAdmin}
         onClose={() => setSelectedAdventure(null)}

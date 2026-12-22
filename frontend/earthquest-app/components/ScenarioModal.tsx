@@ -23,6 +23,8 @@ import { File } from "expo-file-system";
 import * as ImageManipulator from "expo-image-manipulator";
 
 import { getToken } from "../utils/authStorage";
+import { ScenarioDetail, fetchScenarioDetail } from "../utils/adventureApi";
+import RichText from "./RichText";
 
 export type Scenario = {
   id: string;
@@ -48,6 +50,8 @@ export type GmControl = { revealed: boolean; busy: boolean; onToggle: () => void
 
 type Props = {
   scenario: Scenario | null;
+  // Which adventure the pin belongs to, so its scene text and GM notes can be loaded.
+  adventureId?: string;
   gmControl?: GmControl;
   apiBase: string;
   isAdmin: boolean;
@@ -61,6 +65,7 @@ const NGROK_HEADERS = { "ngrok-skip-browser-warning": "true" };
 
 export default function ScenarioModal({
   scenario,
+  adventureId,
   gmControl,
   apiBase,
   isAdmin,
@@ -80,6 +85,8 @@ export default function ScenarioModal({
   const [draftText, setDraftText] = useState("");
   const [captions, setCaptions] = useState<Record<string, string>>({});
   const [page, setPage] = useState(0);
+  const [detail, setDetail] = useState<ScenarioDetail | null>(null);
+  const [showGmNotes, setShowGmNotes] = useState(false);
   const listRef = useRef<FlatList<any>>(null);
   // Keep the latest callback without making `call` (and the load effect) change every render.
   const unauthorizedRef = useRef(onUnauthorized);
@@ -146,11 +153,30 @@ export default function ScenarioModal({
     };
   }, [scenarioId, call]);
 
+  // The scene, key people, clues and (for the Game Mentor) the GM notes for this pin.
+  const scenarioCode = scenario?.code;
+  useEffect(() => {
+    setDetail(null);
+    setShowGmNotes(false);
+    if (!adventureId || !scenarioCode) return;
+
+    let cancelled = false;
+    fetchScenarioDetail(adventureId, scenarioCode)
+      .then((d) => !cancelled && setDetail(d))
+      .catch(() => {
+        // No text for this pin, or offline: the pop-up still shows the title and images.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [adventureId, scenarioCode, gmControl?.revealed]);
+
   if (!scenario) return null;
 
   const builtIn = (scenario.images ?? []).map((url) => ({ id: url, url, caption: "" }));
   const slides: ServerImage[] = content?.customized ? content.images : builtIn;
-  const description = content?.description || scenario.description || "";
+  // An admin's own text wins; otherwise the written scene.
+  const description = content?.description || detail?.scene || scenario.description || "";
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -371,6 +397,40 @@ export default function ScenarioModal({
 
             {!!description && <Text style={styles.description}>{description}</Text>}
 
+            {!!detail?.people && (
+              <View style={styles.infoBlock}>
+                <Text style={styles.infoLabel}>Key people</Text>
+                <Text style={styles.infoText}>{detail.people}</Text>
+              </View>
+            )}
+
+            {!!detail && detail.clues.length > 0 && (
+              <View style={styles.infoBlock}>
+                <Text style={styles.infoLabel}>Clues for the Environmental Mystery</Text>
+                {detail.clues.map((clue, i) => (
+                  <View key={i} style={styles.clueRow}>
+                    <Text style={styles.clueDot}>•</Text>
+                    <Text style={[styles.infoText, styles.clueText]}>{clue}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {!!detail?.gmNotes && (
+              <View style={styles.gmNotes}>
+                <TouchableOpacity
+                  onPress={() => setShowGmNotes((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={showGmNotes ? "Hide GM notes" : "Show GM notes"}
+                >
+                  <Text style={styles.gmNotesHeader}>
+                    {showGmNotes ? "▾" : "▸"} GM notes (only you can see these)
+                  </Text>
+                </TouchableOpacity>
+                {showGmNotes && <RichText text={detail.gmNotes} />}
+              </View>
+            )}
+
             <TouchableOpacity style={styles.primary} onPress={() => onOpenMission(scenario)}>
               <Text style={styles.primaryText}>Open Mission</Text>
             </TouchableOpacity>
@@ -500,6 +560,21 @@ const styles = StyleSheet.create({
   dotActive: { backgroundColor: "#D9A85C" },
   counter: { color: "#E0C597", fontSize: 12, marginLeft: 8 },
   description: { color: "#F0E0BE", fontSize: 14, lineHeight: 20, marginTop: 12 },
+  infoBlock: { marginTop: 12 },
+  infoLabel: { color: "#E0C597", fontSize: 12, fontWeight: "800", marginBottom: 4 },
+  infoText: { color: "#F0E0BE", fontSize: 14, lineHeight: 20 },
+  clueRow: { flexDirection: "row", marginTop: 2 },
+  clueDot: { color: "#F0E0BE", width: 14, fontSize: 14, lineHeight: 20 },
+  clueText: { flex: 1 },
+  gmNotes: {
+    marginTop: 14,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#D9A85C",
+    backgroundColor: "rgba(217,168,92,0.12)",
+  },
+  gmNotesHeader: { color: "#FBF1DC", fontWeight: "800", fontSize: 14 },
   primary: {
     marginTop: 14,
     backgroundColor: "#6B4423",

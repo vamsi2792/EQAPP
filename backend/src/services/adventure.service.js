@@ -8,6 +8,7 @@ const { isAdminUser } = require("../utils/admin");
 const { isObjectId } = require("../utils/validate");
 const { httpError, sameId } = require("./club.service");
 const scenarioPins = require("../data/scenarioPins");
+const scenarioText = require("../data/scenarioText");
 const notifications = require("./notification.service");
 
 /** An Adventure Code stops working after this long even if the Game Mentor forgets to end it. */
@@ -285,6 +286,25 @@ const mapFor = async (userId, adventureId) => {
   };
 };
 
+/**
+ * The text for one scenario. Follows the same rules as the map: a player gets it only while the
+ * Game Mentor has the scenario switched on, and only the Game Mentor (and admins) receive the
+ * GM notes with the secrets and task difficulties.
+ */
+const scenarioDetailFor = async (userId, adventureId, code) => {
+  const map = await mapFor(userId, adventureId);
+  const pin = map.pins.find((p) => p.data.code === code);
+  if (!pin) throw httpError(404, "Scenario not found");
+
+  const adventure = await Adventure.findById(adventureId);
+  const text = (scenarioText[adventure.slug] || {})[code];
+  if (!text) throw httpError(404, "No text for this scenario yet");
+
+  const detail = { code, scene: text.scene, people: text.people, clues: text.clues };
+  if (map.role === "gm" || map.role === "admin") detail.gmNotes = text.gmNotes;
+  return detail;
+};
+
 /** The Game Mentor switches one scenario on or off for the players. */
 const setScenarioVisible = async (userId, id, code, visible) => {
   if (typeof visible !== "boolean") throw httpError(400, "visible must be true or false");
@@ -313,6 +333,7 @@ const setScenarioVisible = async (userId, id, code, visible) => {
 
 module.exports = {
   mapFor,
+  scenarioDetailFor,
   setScenarioVisible,
   listCatalogue,
   listMine,

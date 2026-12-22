@@ -71,6 +71,15 @@ router.get("/:id/map", authMiddleware, async (req, res) => {
   }
 });
 
+/* ===================== ONE SCENARIO'S TEXT (GM notes only for the Game Mentor) ===================== */
+router.get("/:id/scenarios/:code", authMiddleware, async (req, res) => {
+  try {
+    res.json(await adventures.scenarioDetailFor(req.user.userId, req.params.id, req.params.code));
+  } catch (err) {
+    fail(res, err, "Failed to load the scenario");
+  }
+});
+
 /* ===================== MY ADVENTURES ===================== */
 router.get("/mine", authMiddleware, async (req, res) => {
   try {
