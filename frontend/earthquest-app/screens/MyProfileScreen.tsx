@@ -28,6 +28,14 @@ import {
 } from "../utils/suScore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenBackground from "../components/ScreenBackground";
+import PickerField from "../components/PickerField";
+import {
+  ageOptions,
+  genderOptions,
+  raceOptions,
+  languageOptions,
+  countryOptions,
+} from "../utils/profileOptions";
 
 
 
@@ -372,11 +380,11 @@ export default function MyProfileScreen({ navigation }: any) {
                 <FormInput label="Email" value={accountData.email} editable={false} />
                 <FormInput label="Discord Account" value={accountData.discord} onChange={(t:string) => setAccountData({...accountData, discord: t})} />
                 <FormInput label="Account Type" value={accountData.accountType} editable={false} />
-                <FormInput label="Age" value={accountData.age} onChange={(t:string) => setAccountData({...accountData, age: t})} />
-                <FormInput label="Gender" value={accountData.gender} onChange={(t:string) => setAccountData({...accountData, gender: t})} />
-                <FormInput label="Race" value={accountData.ethnicity} onChange={(t:string) => setAccountData({...accountData, ethnicity: t})} />
-                <FormInput label="Language" value={accountData.language} onChange={(t:string) => setAccountData({...accountData, language: t})} />
-                <FormInput label="Country" value={accountData.location} onChange={(t:string) => setAccountData({...accountData, location: t})} />
+                <PickerField label="Age" options={ageOptions} value={accountData.age} onSelect={(v) => setAccountData({...accountData, age: v})} />
+                <PickerField label="Gender" options={genderOptions} value={accountData.gender} onSelect={(v) => setAccountData({...accountData, gender: v})} allowOther />
+                <PickerField label="Race" options={raceOptions} value={accountData.ethnicity} onSelect={(v) => setAccountData({...accountData, ethnicity: v})} allowOther />
+                <PickerField label="Language" options={languageOptions} value={accountData.language} onSelect={(v) => setAccountData({...accountData, language: v})} allowOther />
+                <PickerField label="Country" options={countryOptions} value={accountData.location} onSelect={(v) => setAccountData({...accountData, location: v})} allowOther />
                 <FormInput label="About Me" value={accountData.aboutMe} onChange={(t:string) => setAccountData({...accountData, aboutMe: t})} multiline />
 
                 {!!saveError && <Text style={styles.profileError}>{saveError}</Text>}
