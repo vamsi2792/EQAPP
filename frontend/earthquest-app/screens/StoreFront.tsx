@@ -11,8 +11,9 @@ import {
 } from "react-native";
 import TestPurchasePanel, { useTestPurchases } from "../components/TestPurchasePanel";
 import ScreenBackground from "../components/ScreenBackground";
+import { SITE_PAGES } from "../utils/siteUrl";
 
-const STORE_URL = process.env.EXPO_PUBLIC_STORE_URL || "https://earthquest.com";
+const STORE_URL = SITE_PAGES.storefront;
 
 // Product data (the website sells these)
 const STORE_PRODUCTS = [
@@ -122,7 +123,7 @@ export default function StorefrontScreen({ navigation }: any) {
         <Text style={styles.upgradeTitle}>Upgrade on Our Website</Text>
         <TouchableOpacity 
           style={styles.priceCard}
-          onPress={() => Linking.openURL(`${STORE_URL}/membership`)}
+          onPress={() => Linking.openURL(STORE_URL)}
         >
           <View style={styles.cardLeft}>
              <View style={styles.iconCircle}>

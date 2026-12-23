@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, SafeArea
 import { Ionicons } from '@expo/vector-icons';
 import TestPurchasePanel, { useTestPurchases } from "../components/TestPurchasePanel";
 import ScreenBackground from "../components/ScreenBackground";
+import { SITE_PAGES } from "../utils/siteUrl";
 
 const BecomeAMemberScreen = ({ navigation }: any) => {
   const testing = useTestPurchases();
@@ -67,7 +68,7 @@ const BecomeAMemberScreen = ({ navigation }: any) => {
           
             <TouchableOpacity 
               style={styles.priceCard}
-              onPress={() => Linking.openURL('https://earthquest.com/membership')}
+              onPress={() => Linking.openURL(SITE_PAGES.storefront)}
             >
               <View style={styles.cardLeft}>
                  <View style={styles.iconCircle}>

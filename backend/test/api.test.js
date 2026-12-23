@@ -11,7 +11,7 @@ test.after(async () => {
   await api.close();
 });
 
-test("GET / reports the API is running and sets security headers", async () => {
+test("GET / serves the website home page and sets security headers", async () => {
   const res = await api.get("/");
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("x-content-type-options"), "nosniff");

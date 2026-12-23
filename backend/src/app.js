@@ -14,6 +14,7 @@ const scenarioRoutes = require("./routes/scenario.routes");
 const notificationRoutes = require("./routes/notification.routes");
 const chatRoutes = require("./routes/chat.routes");
 const paymentRoutes = require("./routes/payment.routes");
+const storeRoutes = require("./routes/store.routes");
 const { allowedOrigins } = require("./config/cors");
 const { UPLOAD_ROOT } = require("./utils/imageUpload");
 // const productRoutes = require("./routes/product.routes");
@@ -40,6 +41,11 @@ app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
 app.use("/api/payments", paymentRoutes);
 
 app.use(express.json({ limit: "100kb" }));
+
+// The public website (home, storefront, credits). Pages are found without ".html", and the
+// files are served before the rate limit so ordinary page views never use up its budget.
+app.use(express.static(path.join(__dirname, "website"), { extensions: ["html"] }));
+app.get("/membership", (req, res) => res.redirect("/storefront"));
 
 // Broad ceiling for every route, plus a much tighter one for credential/OTP endpoints.
 const limiterOpts = { standardHeaders: true, legacyHeaders: false };
@@ -89,11 +95,8 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/scenarios", scenarioRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/chat", chatLimiter, chatRoutes);
+app.use("/api/store", storeRoutes);
 app.use("/api", arcgisRoutes);
 // app.use("/products", productRoutes);
-
-app.get("/", (req, res) => {
-  res.send("EarthQuest API running");
-});
 
 module.exports = app;

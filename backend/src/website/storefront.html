@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EarthQuest Storefront</title>
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href="/"><img src="/logo.png" alt="" />EarthQuest</a>
+        <nav>
+          <a href="/">Home</a>
+          <a href="/storefront" aria-current="page">Storefront</a>
+          <a href="/credits">Credits</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <h1>Storefront</h1>
+      <p class="lead">Memberships and adventures. Sign in with your EarthQuest account so your purchase goes to it.</p>
+
+      <div class="panel">
+        <div id="signin">
+          <strong>Sign in</strong>
+          <form id="signin-form">
+            <input id="email" type="email" placeholder="Email" autocomplete="username" required />
+            <input id="password" type="password" placeholder="Password" autocomplete="current-password" required />
+            <button class="button small" type="submit">Sign in</button>
+          </form>
+          <p>No account yet? Create one in the EarthQuest app first.</p>
+        </div>
+        <div id="signedin" hidden>
+          Signed in as <strong id="who"></strong>
+          <button id="signout" class="button small" type="button">Sign out</button>
+        </div>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+      </div>
+
+      <h2>Membership</h2>
+      <div id="membership" class="grid"><p>Loading...</p></div>
+
+      <h2>Adventures</h2>
+      <div id="adventures" class="grid"></div>
+
+      <h2>Game books</h2>
+      <div id="soon" class="grid"></div>
+
+      <p>The price is shown on the payment page before you are charged.</p>
+    </main>
+
+    <footer>
+      <div class="wrap">© Copyright by Riobart E. Breen 2026 · <a href="/credits">Credits</a></div>
+    </footer>
+
+    <script src="/store.js"></script>
+  </body>
+</html>

@@ -71,6 +71,17 @@ were removed.
 - App: Landing menu > "My adventures" (enter either code; Game Mentors start and end
   sessions and share codes). Club screen has search by name. The
   storefront opens the website (`EXPO_PUBLIC_STORE_URL`, default `https://earthquest.com`).
+- **The website** lives in `backend/src/website/` and is served by the backend itself: `/` (about),
+  `/storefront`, `/credits`, `/thank-you` (the page Stripe returns to). The storefront signs the
+  player in with their EarthQuest account (token kept in `sessionStorage`), then calls
+  `/api/payments/checkout`. The list comes from the public `GET /api/store/products`; an item
+  shows Buy only when checkout would work for it (membership needs `STRIPE_MEMBERSHIP_PRICE_ID`,
+  an adventure needs a price id and must not be coming-soon). The handbook, gamesheets, rulebook
+  and screen are listed as "Coming soon" until they have prices and files. No prices are shown on
+  the site: Stripe shows the price at checkout. Set the backend's `STORE_URL` and the app's
+  `EXPO_PUBLIC_STORE_URL` to the same public address. In the app, the Landing "EarthQuest
+  Storefront" button and the menu's "Website" item open it. The credits list is written twice
+  (app `CreditsScreen.tsx`, website `credits.html`).
 - **Starting a checkout:** `POST /api/payments/checkout` (signed in) with
   `{ kind: "membership" }` or `{ kind: "adventure", adventureSlug }` creates the Stripe
   Checkout Session and returns `{ url }`, with `client_reference_id` and `metadata` set as
