@@ -122,22 +122,7 @@ export default function LandingScreen({ navigation }: any) {
             source={require("../assets/buttons/Play EQ.png")}
             onPress={() => navigation.navigate("AdventureSelect")}
           />
-
-          <Pressable onPress={() => openSite(SITE_PAGES.home)}>
-            <Text style={styles.websiteText}>Visit Official Website ↗</Text>
-          </Pressable>
-          <Pressable onPress={() => navigation.navigate("Credits")}>
-            <Text style={styles.websiteText}>Credits</Text>
-          </Pressable>
         </Animated.View>
-
-        {/* 🛡️ Floating Vanguardian Button */}
-        <TouchableOpacity 
-          style={styles.floatingV}
-          onPress={() => navigation.navigate("BecomeMember")}
-        >
-          <Text style={styles.vText}>V</Text>
-        </TouchableOpacity>
 
         {/* 📂 Hamburger Menu Modal */}
         <Modal
@@ -227,6 +212,16 @@ export default function LandingScreen({ navigation }: any) {
                 }}
               >
                 <Text style={styles.modalButtonText}>Clubs</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalButton}
+                onPress={() => {
+                  setMenuVisible(false);
+                  navigation.navigate("Credits");
+                }}
+              >
+                <Text style={styles.modalButtonText}>Credits</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -347,30 +342,6 @@ const styles = StyleSheet.create({
   signPressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
   signImage: { width: 200, height: 77 },
   playImage: { width: 330, height: 122, marginTop: 6 },
-  websiteText: { color: "#6B4423", fontWeight: "700", fontSize: 15, padding: 10 },
-
-  floatingV: {
-    position: "absolute",
-    bottom: 40,
-    right: 25,
-    backgroundColor: "#FFD700",
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: "center",
-    alignItems: "center",
-    elevation: 10,
-    shadowColor: "#000",
-    shadowOpacity: 0.5,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-  },
-
-  vText: {
-    fontSize: 26,
-    fontWeight: "900",
-    color: "#2A1B0F",
-  },
 
   modalOverlay: {
     flex: 1,
