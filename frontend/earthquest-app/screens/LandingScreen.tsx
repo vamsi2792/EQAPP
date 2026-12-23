@@ -6,7 +6,6 @@ import {
   Animated,
   Modal,
   TouchableOpacity,
-  Linking,
   Image,
   ImageSourcePropType,
 } from "react-native";
@@ -16,6 +15,7 @@ import { fetchIsAdmin } from "../utils/chatApi";
 import { fetchProfile } from "../utils/profileApi";
 import ScreenBackground from "../components/ScreenBackground";
 import { useNotifications } from "../components/NotificationCenter";
+import { SITE_PAGES, openSite } from "../utils/siteUrl";
 
 export default function LandingScreen({ navigation }: any) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -52,15 +52,6 @@ export default function LandingScreen({ navigation }: any) {
   const handleLogout = () => {
     setMenuVisible(false);
     logout();
-  };
-
-  const handleExternalLink = async (url: string) => {
-    const supported = await Linking.canOpenURL(url);
-    if (supported) {
-      await Linking.openURL(url);
-    } else {
-      console.log(`Don't know how to open this URL: ${url}`);
-    }
   };
 
   return (
@@ -121,7 +112,7 @@ export default function LandingScreen({ navigation }: any) {
           <SignButton
             label="EarthQuest Storefront"
             source={require("../assets/buttons/store-btn.png")}
-            onPress={() => navigation.navigate("StoreFront")}
+            onPress={() => openSite(SITE_PAGES.storefront)}
           />
 
           {/* 🔮 Play Button */}
@@ -132,7 +123,7 @@ export default function LandingScreen({ navigation }: any) {
             onPress={() => navigation.navigate("AdventureSelect")}
           />
 
-          <Pressable onPress={() => handleExternalLink("https://earthquest.com")}>
+          <Pressable onPress={() => openSite(SITE_PAGES.home)}>
             <Text style={styles.websiteText}>Visit Official Website ↗</Text>
           </Pressable>
           <Pressable onPress={() => navigation.navigate("Credits")}>
@@ -202,6 +193,16 @@ export default function LandingScreen({ navigation }: any) {
                 }}
               >
                 <Text style={styles.modalButtonText}>My adventures</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalButton}
+                onPress={() => {
+                  setMenuVisible(false);
+                  openSite(SITE_PAGES.home);
+                }}
+              >
+                <Text style={styles.modalButtonText}>Website</Text>
               </TouchableOpacity>
 
               {/* Chat moderation: only for admins */}
