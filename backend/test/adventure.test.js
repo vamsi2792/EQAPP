@@ -545,6 +545,45 @@ test("map: switched-on scenarios are kept when the game is paused and resumed", 
   assert.deepEqual(view.pins.map((p) => p.data.code), ["C5"]);
 });
 
+test("every map pin has scene text, and no text exists for a pin that is not on the map", () => {
+  const pins = require("../src/data/scenarioPins").eq1;
+  const text = require("../src/data/scenarioText").eq1;
+  const codes = pins.map((p) => p.data.code);
+
+  assert.deepEqual(codes.filter((c) => !text[c] || !text[c].scene.trim()), []);
+  assert.deepEqual(Object.keys(text).filter((c) => !codes.includes(c)), []);
+  for (const c of codes) assert.ok(Array.isArray(text[c].clues), `${c} clues`);
+});
+
+test("scenario text: players get the scene only while it is on, and never the GM notes", async () => {
+  const { gm, member } = await makeClubWithMember("text1");
+  const [mine] = await mineOf(gm);
+  const detail = (me, code) =>
+    api.get(`/api/adventures/${eq1._id}/scenarios/${code}`, bearer(me.token));
+
+  const started = (await json(await session(gm, mine.id, "start")))[0];
+  await enter(member, started.adventureCode);
+
+  // Switched off: the player cannot read it, the Game Mentor can.
+  assert.equal((await detail(member, "A1")).status, 404);
+  const asGm = await json(await detail(gm, "A1"));
+  assert.match(asGm.scene, /Marshal/);
+  assert.equal(asGm.people, "Pedro Velasquez, Ecoregional Marshal");
+  assert.ok(asGm.clues.length >= 2);
+  assert.match(asGm.gmNotes, /three days/);
+
+  // Switched on: the player reads the scene and the clues, but the secrets stay out.
+  await api.put(`/api/adventures/mine/${mine.id}/scenarios/A1`, { visible: true }, bearer(gm.token));
+  const asPlayer = await json(await detail(member, "A1"));
+  assert.equal(asPlayer.scene, asGm.scene);
+  assert.deepEqual(asPlayer.clues, asGm.clues);
+  assert.equal("gmNotes" in asPlayer, false);
+  assert.ok(!JSON.stringify(asPlayer).includes("three days"));
+
+  assert.equal((await detail(gm, "ZZ")).status, 404);
+  assert.equal((await api.get(`/api/adventures/${eq1._id}/scenarios/A1`)).status, 401);
+});
+
 /* ===================== NOTIFICATIONS, PROFILES AND UNREAD CHAT ===================== */
 
 const notesOf = async (me) => json(await api.get("/api/notifications", bearer(me.token)));

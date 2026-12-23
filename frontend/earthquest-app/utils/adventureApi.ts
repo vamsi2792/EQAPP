@@ -74,6 +74,18 @@ export const enterCode = (code: string) =>
   request<{ message: string; group: MyAdventure; grants: "play" | "view" }>("POST", "/enter-code", { code });
 
 export const fetchMine = () => request<MyAdventure[]>("GET", "/mine");
+
+// The text for one pin. `gmNotes` comes back only for the Game Mentor.
+export type ScenarioDetail = {
+  code: string;
+  scene: string;
+  people: string;
+  clues: string[];
+  gmNotes?: string;
+};
+
+export const fetchScenarioDetail = (adventureId: string, code: string) =>
+  request<ScenarioDetail>("GET", `/${adventureId}/scenarios/${encodeURIComponent(code)}`);
 export const newGmCode = (id: string) => request<MyAdventure[]>("POST", `/mine/${id}/new-code`);
 export const startSession = (id: string) => request<MyAdventure[]>("POST", `/mine/${id}/session/start`);
 export const endSession = (id: string) => request<MyAdventure[]>("POST", `/mine/${id}/session/end`);
