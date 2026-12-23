@@ -69,7 +69,10 @@
           },
         });
 
-        const graphicsLayer = new GraphicsLayer();
+        // Pins sit a little above whatever the ground is, so hills never hide them or block taps.
+        const graphicsLayer = new GraphicsLayer({
+          elevationInfo: { mode: "relative-to-ground", offset: 10 },
+        });
         view.map.add(graphicsLayer);
 
         // The pins are sent by the app (GET /api/adventures/:id/map), already limited to what
@@ -160,7 +163,7 @@
             const on = s.revealed !== false;
             graphicsLayer.add(
               new Graphic({
-                geometry: { type: "point", latitude: s.lat, longitude: s.lon, z: 10 },
+                geometry: { type: "point", latitude: s.lat, longitude: s.lon },
                 symbol: symbolFor(s.data.code, on),
                 attributes: { ...s.data, revealed: on },
               }),
@@ -177,21 +180,28 @@
         if (window.__pendingMap) window.setMap(window.__pendingMap);
 
         // 🔥 CLICK HANDLER
-        view.on("click", function (event) {
-          view.hitTest(event).then(function (response) {
-            const result = response.results.find(
-              (r) => r.graphic?.attributes?.isAdventure,
-            );
+        const isPin = (r) => r.graphic?.attributes?.isAdventure;
 
-            if (result) {
-              window.ReactNativeWebView.postMessage(
-                JSON.stringify({
-                  type: "PIN_CLICK",
-                  data: result.graphic.attributes,
-                }),
-              );
-            }
-          });
+        function openPin(result) {
+          window.ReactNativeWebView.postMessage(
+            JSON.stringify({ type: "PIN_CLICK", data: result.graphic.attributes }),
+          );
+        }
+
+        // A fingertip is bigger than the icon, so if the exact spot misses, try a few spots
+        // around it and open the pin that was found.
+        const TAP_SLACK = 18;
+        const NEARBY = [
+          [0, 0], [0, -TAP_SLACK], [0, TAP_SLACK], [-TAP_SLACK, 0], [TAP_SLACK, 0],
+          [0, -2 * TAP_SLACK], [-TAP_SLACK, -TAP_SLACK], [TAP_SLACK, -TAP_SLACK],
+        ];
+
+        view.on("click", async function (event) {
+          for (const [dx, dy] of NEARBY) {
+            const response = await view.hitTest({ x: event.x + dx, y: event.y + dy });
+            const result = response.results.find(isPin);
+            if (result) return openPin(result);
+          }
         });
 
         // 🔍 IMPROVED SEARCH
