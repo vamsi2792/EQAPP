@@ -393,6 +393,13 @@ export default function ClubScreen({ navigation }: any) {
         {!isSelf && (
           <ActionButton label="Message" onPress={() => messagePerson(p)} disabled={busy} />
         )}
+        {!isSelf && (
+          <ActionButton
+            label="Shared profile"
+            onPress={() => navigation.navigate("SharedProfile", { userId: p.id, name: p.name })}
+            disabled={busy}
+          />
+        )}
         {staff && !isSelf && (
           <ActionButton
             label="Profile"

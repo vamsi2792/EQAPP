@@ -68,10 +68,59 @@ const deleteStoredFile = async (storedFile) => {
   }
 };
 
+const AVATAR_DIR = path.join(UPLOAD_ROOT, "avatars");
+fs.mkdirSync(AVATAR_DIR, { recursive: true });
+const AVATAR_URL_PREFIX = "/uploads/avatars/";
+
+/** Same checks as scenario images; the picture goes to the avatars folder. Returns { url }. */
+const saveAvatarImage = async (file) => {
+  if (!file) {
+    const err = new Error("Image file is required (field name: image)");
+    err.status = 400;
+    throw err;
+  }
+
+  const type = detectImageType(file.buffer);
+  if (!type) {
+    const err = new Error("Only JPEG, PNG or WebP images are allowed");
+    err.status = 400;
+    throw err;
+  }
+
+  const storedFile = `${crypto.randomBytes(16).toString("hex")}.${type}`;
+  await fs.promises.writeFile(path.join(AVATAR_DIR, storedFile), file.buffer);
+  return { url: `${AVATAR_URL_PREFIX}${storedFile}` };
+};
+
+/** Removes an uploaded avatar by its URL. Anything that is not one of ours is left alone. */
+const deleteAvatarByUrl = async (url) => {
+  if (typeof url !== "string" || !url.startsWith(AVATAR_URL_PREFIX)) return;
+  const storedFile = url.slice(AVATAR_URL_PREFIX.length);
+  if (!storedFile || storedFile !== path.basename(storedFile)) return;
+  try {
+    await fs.promises.unlink(path.join(AVATAR_DIR, storedFile));
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+};
+
+/** Express middleware: reads one picture (field "image") and answers upload errors itself. */
+const receiveAvatar = (req, res, next) =>
+  upload.single("image")(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ message: `Image is too large (max ${MAX_IMAGE_BYTES / 1024 / 1024} MB)` });
+    }
+    return res.status(400).json({ message: "Invalid upload" });
+  });
+
 module.exports = {
   UPLOAD_ROOT,
   MAX_IMAGE_BYTES,
   upload,
   saveScenarioImage,
   deleteStoredFile,
+  saveAvatarImage,
+  deleteAvatarByUrl,
+  receiveAvatar,
 };

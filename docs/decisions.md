@@ -112,6 +112,25 @@ were removed.
 - Privacy note: reports hold short copies of private chat text. Decide who may read them
   before real users arrive.
 
+## Vanguardian profiles and sharing
+
+- A player has up to **5 Vanguardians** (`Vanguardian` model, `/api/vanguardians`). Fields follow
+  the design: name, picture, branch/level, home ecoregion, education, cultures/languages, eleven
+  stats (whole numbers 0-99, or empty), academy, alliance, and four long text boxes. The player
+  edits everything for now; if the Game Mentor should own Reputation, Resources or the other
+  stats later, that is a change to make.
+- The **SUBadge** shown on a Vanguardian is the player's own score (one per player, as before).
+- **Pictures:** tapping the picture uploads one (Player Profile and each Vanguardian). The app
+  crops it square and shrinks it to 512 px; the server accepts only real JPEG/PNG/WebP files and
+  stores them under `uploads/avatars/` with random names. Replacing or deleting removes the old
+  file. The folder must be on persistent disk when the server is hosted.
+- **Sharing is off by default, with a switch per profile:** one for the Player Profile and one for
+  each Vanguardian. Approved members of the owner's club (GM and moderators included) can then
+  read it, read-only; pending applicants and outsiders get "not found". A shared Player Profile
+  shows name, username, picture, about me, language, country, Discord, level and SUBadge, and
+  never age, gender, race or email. Club mates open it from Clubs > a person > "Shared profile".
+  Staff keep their existing full "Profile" view of members, which is unchanged.
+
 ## Usernames and profile
 
 - A username is **required at signup** and can be **changed any time**.

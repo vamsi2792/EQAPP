@@ -11,16 +11,22 @@ import {
   SafeAreaView,
   TextInput,
   ActivityIndicator,
+  Switch,
 } from "react-native";
 import { AuthContext } from "../App";
 import {
   Profile,
   ProfileApiError,
   accountTypeLabel,
+  changeMyPicture,
   fetchProfile,
+  setProfileSharing,
   updateProfile,
 } from "../utils/profileApi";
+import { AvatarUploadError } from "../utils/avatarUpload";
+import { imageSource } from "../utils/imageUrl";
 import SUBadge from "../components/SUBadge";
+import RoleBadge from "../components/RoleBadge";
 import {
   calculateSUCategoryScores,
   createDefaultAnswers,
@@ -37,22 +43,8 @@ import {
   countryOptions,
 } from "../utils/profileOptions";
 
+const STOCK_AVATAR = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
 
-
-/**
- * ⭐ Role Badge Component
- */
-function RoleBadge({ role, size = 28 }: { role: string; size?: number }) {
-  let color = "#FBF1DC"; // White (Registered)
-  if (role === "member") color = "#FFD700"; // Yellow (Member)
-  if (role === "gm") color = "#D9A85C"; // Green (GM)
-
-  return (
-    <View style={[styles.roleBadgeContainer, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Text style={{ color, fontSize: size * 0.6, marginTop: -2 }}>★</Text>
-    </View>
-  );
-}
 
 /**
  * 🍕 Vanguardian "Pizza Slice" Tree Badge Component
@@ -136,8 +128,11 @@ export default function MyProfileScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
-  const [vanguardianModalOpen, setVanguardianModalOpen] = useState(false);
-  
+  const [avatar, setAvatar] = useState("");
+  const [pictureBusy, setPictureBusy] = useState(false);
+  const [sharedWithClub, setSharedWithClub] = useState(false);
+  const [sharingBusy, setSharingBusy] = useState(false);
+
 
   // User States
   const [suScores, setSuScores] = useState<SUCategoryScores>(
@@ -169,6 +164,8 @@ export default function MyProfileScreen({ navigation }: any) {
 
   const applyProfile = (user: Profile) => {
     setRole(user.accountType);
+    setAvatar(user.avatar ?? "");
+    setSharedWithClub(!!user.sharedWithClub);
     setAccountData({
       firstName: user.firstName ?? "",
       lastName: user.lastName ?? "",
@@ -246,19 +243,34 @@ export default function MyProfileScreen({ navigation }: any) {
     }
   };
 
-  const [vanguardianData, setVanguardianData] = useState({
-    name: "Thalor Mossweaver",
-    branchLevel: "Ranger / Level 42",
-    homeEcoregion: "Temperate Deciduous Forest",
-    education: "Botanical Tactics, Northern Academy",
-    reputation: "Exalted (3,450 Rep)",
-    resources: "450 Gold, 120 Wood, 15 Crystals",
-    symbol: "https://cdn-icons-png.flaticon.com/512/2913/2913520.png",
-    academy: "The Emerald Wardens",
-    alliance: "Pact of the Deep Woods",
-    personalDesc: "A swift tracker with a keen eye for finding rare medicinal herbs in the dense undergrowth.",
-    staffDesc: "Carries the Oakwood Staff of Mending, wrapped in living vines."
-  });
+  const changePicture = async () => {
+    if (pictureBusy) return;
+    setPictureBusy(true);
+    setProfileError("");
+    try {
+      const result = await changeMyPicture();
+      if (result) setAvatar(result.avatar);
+    } catch (error) {
+      if (error instanceof AvatarUploadError && error.status === 401) return logout();
+      setProfileError(error instanceof Error ? error.message : "Could not save the picture");
+    } finally {
+      setPictureBusy(false);
+    }
+  };
+
+  const toggleSharing = async (value: boolean) => {
+    setSharingBusy(true);
+    setProfileError("");
+    try {
+      const result = await setProfileSharing(value);
+      setSharedWithClub(result.sharedWithClub);
+    } catch (error) {
+      if (error instanceof ProfileApiError && error.status === 401) return logout();
+      setProfileError(error instanceof Error ? error.message : "Could not save the sharing choice");
+    } finally {
+      setSharingBusy(false);
+    }
+  };
 
   const handleLogout = () => { setMenuOpen(false); logout(); };
 
@@ -301,7 +313,12 @@ export default function MyProfileScreen({ navigation }: any) {
         
           {/* AVATAR & ROLE STAR */}
           <View style={styles.avatarWrapper}>
-            <Image source={{ uri: "https://cdn-icons-png.flaticon.com/512/149/149071.png" }} style={styles.mainAvatar} />
+            <TouchableOpacity onPress={changePicture} disabled={pictureBusy} activeOpacity={0.8} accessibilityLabel="Change profile picture">
+              <Image source={imageSource(avatar) ?? imageSource(STOCK_AVATAR)} style={styles.mainAvatar} />
+              <View style={styles.cameraBadge}>
+                {pictureBusy ? <ActivityIndicator size="small" color="#FBF1DC" /> : <Text style={styles.cameraText}>✎</Text>}
+              </View>
+            </TouchableOpacity>
             <View style={styles.mainRoleBadgePos}>
                <RoleBadge role={role} size={32} />
             </View>
@@ -350,9 +367,27 @@ export default function MyProfileScreen({ navigation }: any) {
             >
               <Text style={styles.actionBtnText}>Account Details</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.actionBtn} onPress={() => setVanguardianModalOpen(true)}>
+            <TouchableOpacity style={styles.actionBtn} onPress={() => navigation.navigate("VanguardianProfile")}>
               <Text style={styles.actionBtnText}>Vanguardian Profile</Text>
             </TouchableOpacity>
+
+            <View style={styles.shareRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.shareTitle}>Share my Player Profile</Text>
+                <Text style={styles.shareHint}>
+                  {sharedWithClub
+                    ? "Other approved members of your club can read it."
+                    : "Only you can see it. Age, gender, race and email are never shared."}
+                </Text>
+              </View>
+              <Switch
+                value={sharedWithClub}
+                onValueChange={toggleSharing}
+                disabled={sharingBusy || profileLoading}
+                trackColor={{ false: "#46301B", true: "#D9A85C" }}
+                thumbColor="#FBF1DC"
+              />
+            </View>
           
           </View>
         </ScrollView>
@@ -397,45 +432,6 @@ export default function MyProfileScreen({ navigation }: any) {
           </ScreenBackground>
         </Modal>
 
-        {/* ========================== */}
-        {/* 🔹 VANGUARDIAN DETAILS MODAL */}
-        {/* ========================== */}
-        <Modal visible={vanguardianModalOpen} animationType="slide">
-          <ScreenBackground>
-            <SafeAreaView style={styles.modalContainer}>
-              <View style={styles.modalHeader}>
-                <TouchableOpacity onPress={() => setVanguardianModalOpen(false)}>
-                  <Text style={[styles.navIconText, styles.modalBack]}>←</Text>
-                </TouchableOpacity>
-                <Text style={styles.modalTitle}>Vanguardian Profile</Text>
-                <View style={{ width: 40 }} />
-              </View>
-              <ScrollView contentContainerStyle={styles.formContainer}>
-                <Text style={styles.previewNote}>
-                  Preview only: Vanguardian details are sample data and are not saved yet.
-                </Text>
-                <FormInput label="Vanguardian Name" value={vanguardianData.name} onChange={(t:string) => setVanguardianData({...vanguardianData, name: t})} />
-                <FormInput label="Branch / Level" value={vanguardianData.branchLevel} editable={false} />
-                <FormInput label="Home Ecoregion" value={vanguardianData.homeEcoregion} onChange={(t:string) => setVanguardianData({...vanguardianData, homeEcoregion: t})} />
-                <FormInput label="Educational Background" value={vanguardianData.education} onChange={(t:string) => setVanguardianData({...vanguardianData, education: t})} />
-                <FormInput label="Reputation" value={vanguardianData.reputation} editable={false} />
-                <FormInput label="Resources" value={vanguardianData.resources} editable={false} />
-            
-                <FormInput label="Symbol Image URL" value={vanguardianData.symbol} onChange={(t:string) => setVanguardianData({...vanguardianData, symbol: t})} />
-            
-                <FormInput label="Academy Affiliation" value={vanguardianData.academy} onChange={(t:string) => setVanguardianData({...vanguardianData, academy: t})} />
-                <FormInput label="Alliance Affiliation" value={vanguardianData.alliance} onChange={(t:string) => setVanguardianData({...vanguardianData, alliance: t})} />
-                <FormInput label="Personal Description" value={vanguardianData.personalDesc} onChange={(t:string) => setVanguardianData({...vanguardianData, personalDesc: t})} multiline />
-                <FormInput label="Staff Description" value={vanguardianData.staffDesc} onChange={(t:string) => setVanguardianData({...vanguardianData, staffDesc: t})} multiline />
-            
-                <TouchableOpacity style={styles.saveBtn} onPress={() => setVanguardianModalOpen(false)}>
-                  <Text style={styles.saveBtnText}>Save Changes</Text>
-                </TouchableOpacity>
-              </ScrollView>
-            </SafeAreaView>
-          </ScreenBackground>
-        </Modal>
-
       </SafeAreaView>
     </ScreenBackground>
   );
@@ -467,7 +463,11 @@ const styles = StyleSheet.create({
   avatarWrapper: { alignItems: "center", marginTop: -50, marginBottom: 15 },
   mainAvatar: { width: 110, height: 110, borderRadius: 55, borderWidth: 3, borderColor: "#D9A85C" },
   mainRoleBadgePos: { position: "absolute", top: 0, right: '35%' }, 
-  roleBadgeContainer: { backgroundColor: '#2A1B0F', justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: '#6B4423' },
+  cameraBadge: { position: "absolute", right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: "#2A1B0F", borderWidth: 1.5, borderColor: "#D9A85C", alignItems: "center", justifyContent: "center" },
+  cameraText: { color: "#FBF1DC", fontSize: 16 },
+  shareRow: { flexDirection: "row", alignItems: "center", backgroundColor: "#3F2A18", borderRadius: 12, borderWidth: 1, borderColor: "#D9A85C", padding: 14, marginBottom: 15 },
+  shareTitle: { color: "#FBF1DC", fontSize: 16, fontWeight: "800" },
+  shareHint: { color: "#E0C597", fontSize: 12, marginTop: 2 },
 
   nameText: { fontSize: 26, fontWeight: "bold", color: "#2E1E10", textAlign: "center" },
   userText: { fontSize: 14, color: "#4A3420", textAlign: "center", marginBottom: 15 },

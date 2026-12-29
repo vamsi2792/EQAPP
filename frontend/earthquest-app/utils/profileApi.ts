@@ -1,4 +1,5 @@
 import { getToken } from "./authStorage";
+import { chooseAndUploadAvatar } from "./avatarUpload";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -18,6 +19,9 @@ export type Profile = {
   lastName: string;
   username?: string | null;
   email: string;
+  avatar?: string;
+  /** Other approved members of my club can read my Player Profile when true. */
+  sharedWithClub?: boolean;
   profile?: ProfileFields;
   accountType: "viewer" | "registrant" | "member" | "gm";
   membershipActive: boolean;
@@ -73,6 +77,12 @@ export const fetchProfile = async () => (await request<{ user: Profile }>("GET",
 
 export const updateProfile = async (changes: ProfileUpdate) =>
   (await request<{ user: Profile }>("PUT", "/update", changes)).user;
+
+export const setProfileSharing = (sharedWithClub: boolean) =>
+  request<{ sharedWithClub: boolean }>("PUT", "/sharing", { sharedWithClub });
+
+/** Opens the photo picker and uploads the choice as my profile picture; null if cancelled. */
+export const changeMyPicture = () => chooseAndUploadAvatar<{ avatar: string }>("/api/profile/avatar");
 
 /** Plain-language account type for display. */
 export const accountTypeLabel = (t: Profile["accountType"]) =>
