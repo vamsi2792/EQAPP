@@ -6,6 +6,7 @@ const authMiddleware = require("../middleware/auth.middleware");
 const User = require("../models/User");
 const Club = require("../models/Club");
 const clubs = require("../services/club.service");
+const { receiveAvatar, saveAvatarImage, deleteAvatarByUrl } = require("../utils/imageUpload");
 const {
   normalizeUsername,
   assertUsernameFree,
@@ -31,6 +32,8 @@ const serializeUser = (user) => ({
   lastName: user.lastName,
   username: user.username,
   email: user.email,
+  avatar: user.avatar,
+  sharedWithClub: !!user.sharedWithClub,
   profile: user.profile,
   accountType: user.accountType,
   membershipActive: user.membershipActive,
@@ -150,6 +153,8 @@ router.get("/", authMiddleware, async (req, res) => {
       lastName: user.lastName,
       username: user.username,
       email: user.email,
+      avatar: user.avatar,
+      sharedWithClub: !!user.sharedWithClub,
       profile: user.profile,
       accountType: user.accountType,
       membershipActive: user.membershipActive,
@@ -273,6 +278,45 @@ router.get("/full", authMiddleware, async (req, res) => {
   }
 });
 
+
+/* ===================== PROFILE PICTURE ===================== */
+router.post("/avatar", authMiddleware, receiveAvatar, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const { url } = await saveAvatarImage(req.file);
+    const old = user.avatar;
+    user.avatar = url;
+    await user.save();
+    await deleteAvatarByUrl(old); // only ever removes files we stored, never the default icon
+
+    res.json({ avatar: user.avatar });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ message: err.message });
+    res.status(500).json({ message: "Failed to save the picture" });
+  }
+});
+
+/* ===================== SHARE THE PLAYER PROFILE WITH THE CLUB ===================== */
+router.put("/sharing", authMiddleware, async (req, res) => {
+  try {
+    const { sharedWithClub } = req.body || {};
+    if (typeof sharedWithClub !== "boolean") {
+      return res.status(400).json({ message: "sharedWithClub must be true or false" });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.userId,
+      { sharedWithClub },
+      { new: true }
+    ).select("sharedWithClub");
+
+    res.json({ sharedWithClub: !!(user && user.sharedWithClub) });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to save the sharing choice" });
+  }
+});
 
 /* ===================== LEAVE CLUB ===================== */
 router.post("/leave-club", authMiddleware, async (req, res) => {

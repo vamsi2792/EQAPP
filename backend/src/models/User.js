@@ -80,6 +80,9 @@ const UserSchema = new mongoose.Schema(
       default: "https://cdn-icons-png.flaticon.com/512/149/149071.png",
     },
 
+    // Other approved members of the player's club can read the Player Profile only when true.
+    sharedWithClub: { type: Boolean, default: false },
+
     // PROFILE DETAILS
     profile: {
       age: String,

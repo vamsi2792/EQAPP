@@ -34,6 +34,8 @@ import MyAdventuresScreen from "./screens/MyAdventuresScreen";
 import CreditsScreen from "./screens/CreditsScreen";
 import NotificationsScreen from "./screens/NotificationsScreen";
 import MemberProfileScreen from "./screens/MemberProfileScreen";
+import VanguardianProfileScreen from "./screens/VanguardianProfileScreen";
+import SharedProfileScreen from "./screens/SharedProfileScreen";
 import { NotificationProvider } from "./components/NotificationCenter";
 import { connectChatSocket, disconnectChatSocket } from "./utils/chatSocket";
 
@@ -178,6 +180,8 @@ export default function App() {
               <Stack.Screen name="MyAdventures" component={MyAdventuresScreen} />
               <Stack.Screen name="Notifications" component={NotificationsScreen} />
               <Stack.Screen name="MemberProfile" component={MemberProfileScreen} />
+              <Stack.Screen name="VanguardianProfile" component={VanguardianProfileScreen} />
+              <Stack.Screen name="SharedProfile" component={SharedProfileScreen} />
 
               {/* 🧙 Game Mentor applications (players apply, admins review) */}
             </>
