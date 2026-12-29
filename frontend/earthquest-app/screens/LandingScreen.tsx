@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Image,
   ImageSourcePropType,
+  useWindowDimensions,
 } from "react-native";
 import { useEffect, useRef, useContext, useState } from "react";
 import { AuthContext } from "../App";
@@ -21,6 +22,9 @@ export default function LandingScreen({ navigation }: any) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateAnim = useRef(new Animated.Value(30)).current;
   const { logout } = useContext(AuthContext);
+  // The logo is about five times wider than tall; size it from the screen so it never overflows.
+  const logoWidth = Math.min(useWindowDimensions().width * 0.92, 400);
+  const logoHeight = logoWidth * (446 / 2260);
   const [menuVisible, setMenuVisible] = useState(false);
   const { unreadNotifications, unreadMessages } = useNotifications();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -89,9 +93,17 @@ export default function LandingScreen({ navigation }: any) {
             },
           ]}
         >
-          {/* 🌍 Title */}
-          <Text style={styles.title}>EarthQuest</Text>
-          <Text style={styles.subtitle}>The Game</Text>
+          {/* 🌍 Logo */}
+          <Image
+            source={require("../assets/EarthQuest Logo.png")}
+            style={{ width: logoWidth, height: logoHeight }}
+            accessibilityLabel="EarthQuest"
+          />
+          <View style={styles.ornament}>
+            <View style={styles.ornamentLine} />
+            <Text style={styles.ornamentLeaf}>❦</Text>
+            <View style={styles.ornamentLine} />
+          </View>
 
           {/* 📚 Menu */}
           <SignButton
@@ -324,19 +336,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  title: {
-    fontSize: 42,
-    fontWeight: "800",
-    color: "#2E1E10",
-    letterSpacing: 1,
+  ornament: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "60%",
+    maxWidth: 260,
+    marginTop: 2,
+    marginBottom: 0,
   },
-
-  subtitle: {
-    fontSize: 16,
-    color: "#4A3420",
-    marginBottom: 16,
-    letterSpacing: 2,
-  },
+  ornamentLine: { flex: 1, height: 1, backgroundColor: "#8A6A3E", opacity: 0.6 },
+  ornamentLeaf: { color: "#6B4423", fontSize: 18, marginHorizontal: 10 },
 
   sign: { marginBottom: 4 },
   signPressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },

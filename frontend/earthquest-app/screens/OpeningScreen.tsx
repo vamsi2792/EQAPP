@@ -5,6 +5,7 @@ import {
   Pressable,
   Animated,
   Image,
+  useWindowDimensions,
 } from "react-native";
 import { useEffect, useRef } from "react";
 import logo from "../assets/EarthQuest Logo.png";
@@ -12,6 +13,9 @@ import logo from "../assets/EarthQuest Logo.png";
 export default function OpeningScreen({ navigation }: any) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateAnim = useRef(new Animated.Value(30)).current;
+  // The logo is about five times wider than tall; size it from the screen so it never overflows.
+  const logoWidth = Math.min(useWindowDimensions().width * 0.88, 380);
+  const logoHeight = logoWidth * (446 / 2260);
 
   useEffect(() => {
     Animated.parallel([
@@ -53,7 +57,7 @@ export default function OpeningScreen({ navigation }: any) {
           ]}
         >
           <View style={styles.logoGlow}>
-            <Image source={logo} style={styles.logo} />
+            <Image source={logo} style={{ width: logoWidth, height: logoHeight }} />
           </View>
         </Animated.View>
 
@@ -167,9 +171,8 @@ const styles = StyleSheet.create({
 
   /* LOGO */
   logoWrapper: {
-    position: "absolute",
-    top: 60,
     alignItems: "center",
+    marginBottom: 4,
   },
 
   logoGlow: {
@@ -182,16 +185,8 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.06)",
   },
 
-  logo: {
-    width: 340,
-    height: 110,
-    resizeMode: "contain",
-  },
-
   /* MENU */
   menuContainer: {
-    position: "absolute",
-    top: 240,
     alignItems: "center",
   },
 
